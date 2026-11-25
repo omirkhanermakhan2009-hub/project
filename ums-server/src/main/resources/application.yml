@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: ums-server
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # схему меняет только Flyway
+  flyway:
+    enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+# JWT_SECRET читается из переменной окружения; проверка длины появится на этапе 2
+app:
+  jwt:
+    secret: ${JWT_SECRET:}
