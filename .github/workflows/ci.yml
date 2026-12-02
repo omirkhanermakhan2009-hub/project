@@ -7,9 +7,6 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ums-server
     steps:
       - uses: actions/checkout@v5
 
@@ -19,5 +16,5 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # Тесты поднимают PostgreSQL через Testcontainers (нужен Docker, он есть на ubuntu-latest)
-      - run: mvn -B verify
+      # Тесты работают на SQLite, Docker не нужен
+      - run: mvn -B test

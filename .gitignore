@@ -1,5 +1,9 @@
-.env
 target/
+ums.db
+ums.db-journal
 .idea/
 *.iml
 .vscode/
+.classpath
+.project
+.settings/
