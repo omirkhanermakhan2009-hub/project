@@ -11,12 +11,12 @@ import java.util.UUID;
  * Своя in-memory база на каждый тест. Живёт, пока открыт keeper (одно соединение держит базу в памяти).
  * Таблицы друга (01_reference.sql) пока заменены заглушками с одним столбцом id.
  */
-final class RepositoryTestSupport implements AutoCloseable {
+public final class RepositoryTestSupport implements AutoCloseable {
 
-    final DatabaseManager db;
+    public final DatabaseManager db;
     private final Connection keeper;
 
-    RepositoryTestSupport() throws SQLException {
+    public RepositoryTestSupport() throws SQLException {
         db = DatabaseManager.forUrl("jdbc:sqlite:file:" + UUID.randomUUID() + "?mode=memory&cache=shared");
         keeper = db.getConnection();
         db.initSchema();
