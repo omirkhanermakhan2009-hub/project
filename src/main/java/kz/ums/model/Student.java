@@ -12,6 +12,7 @@ public class Student extends Person implements Gradable {
 
     private Long groupId;
     private StudentStatus status = StudentStatus.ACTIVE;
+    private String statusReason;
     private LocalDate enrolledOn;
 
     /** Источник оценок. Не хранится в базе, подставляется сервисом. */
@@ -58,6 +59,10 @@ public class Student extends Person implements Gradable {
         }
         this.status = status;
     }
+
+    /** Причина смены статуса (обязательна при отчислении). */
+    public String getStatusReason() { return statusReason; }
+    public void setStatusReason(String statusReason) { this.statusReason = statusReason; }
 
     public LocalDate getEnrolledOn() { return enrolledOn; }
     public void setEnrolledOn(LocalDate enrolledOn) { this.enrolledOn = enrolledOn; }

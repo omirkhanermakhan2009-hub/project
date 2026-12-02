@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS students (
     group_id    INTEGER REFERENCES student_groups(id),
     status      TEXT NOT NULL DEFAULT 'ACTIVE'
                 CHECK (status IN ('ACTIVE', 'ACADEMIC_LEAVE', 'EXPELLED', 'GRADUATED')),
+    status_reason TEXT,
     enrolled_on TEXT
 );
 

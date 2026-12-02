@@ -14,7 +14,7 @@ import java.util.Optional;
 public class StudentRepository extends AbstractJdbcRepository<Student> {
 
     private static final String COLUMNS =
-            "last_name, first_name, middle_name, iin, birth_date, email, phone, group_id, status, enrolled_on";
+            "last_name, first_name, middle_name, iin, birth_date, email, phone, group_id, status, status_reason, enrolled_on";
 
     public StudentRepository(DatabaseManager db) {
         super(db);
@@ -28,7 +28,7 @@ public class StudentRepository extends AbstractJdbcRepository<Student> {
     @Override
     public Student save(Student s) throws DuplicateIinException {
         try {
-            long id = insert("INSERT INTO students (" + COLUMNS + ") VALUES (?,?,?,?,?,?,?,?,?,?)", ps -> bind(ps, s, 1));
+            long id = insert("INSERT INTO students (" + COLUMNS + ") VALUES (?,?,?,?,?,?,?,?,?,?,?)", ps -> bind(ps, s, 1));
             s.setId(id);
             return s;
         } catch (SQLException e) {
@@ -40,12 +40,24 @@ public class StudentRepository extends AbstractJdbcRepository<Student> {
     public void update(Student s) throws DuplicateIinException {
         try {
             execute("UPDATE students SET last_name=?, first_name=?, middle_name=?, iin=?, birth_date=?, email=?, "
-                    + "phone=?, group_id=?, status=?, enrolled_on=? WHERE id=?", ps -> {
+                    + "phone=?, group_id=?, status=?, status_reason=?, enrolled_on=? WHERE id=?", ps -> {
                 bind(ps, s, 1);
-                ps.setLong(11, s.getId());
+                ps.setLong(12, s.getId());
             });
         } catch (SQLException e) {
             throw translate(e, s);
+        }
+    }
+
+    /** Меняет только группу (groupId == null снимает студента с группы). */
+    public void updateGroup(Long studentId, Long groupId) {
+        try {
+            execute("UPDATE students SET group_id = ? WHERE id = ?", ps -> {
+                ps.setObject(1, groupId);
+                ps.setLong(2, studentId);
+            });
+        } catch (SQLException e) {
+            throw new DataAccessException("Не удалось перевести студента в группу", e);
         }
     }
 
@@ -82,6 +94,7 @@ public class StudentRepository extends AbstractJdbcRepository<Student> {
         long group = rs.getLong("group_id");
         s.setGroupId(rs.wasNull() ? null : group);
         s.setStatus(StudentStatus.valueOf(rs.getString("status")));
+        s.setStatusReason(rs.getString("status_reason"));
         s.setEnrolledOn(toDate(rs.getString("enrolled_on")));
         return s;
     }
@@ -97,6 +110,7 @@ public class StudentRepository extends AbstractJdbcRepository<Student> {
         ps.setString(i++, s.getPhone());
         ps.setObject(i++, s.getGroupId());
         ps.setString(i++, s.getStatus().name());
+        ps.setString(i++, s.getStatusReason());
         ps.setString(i, toText(s.getEnrolledOn()));
     }
 
