@@ -51,28 +51,31 @@ public class CourseRepository extends AbstractReferenceRepository<Course> {
         return queryOne("SELECT * FROM courses WHERE code = ?", ps -> ps.setString(1, code.trim().toUpperCase()));
     }
 
-    /**
-     * Сколько записей ссылается на курс: нагрузки и оценки.
-     * (Занятия из 03_lessons.sql добавятся сюда в задаче 3В.)
-     */
+    /** Сколько записей ссылается на курс: нагрузки, оценки и занятия расписания. */
     @Override
     public int countReferences(Long courseId) {
         return countWithId("SELECT (SELECT COUNT(*) FROM course_assignments WHERE course_id = ?)"
-                + " + (SELECT COUNT(*) FROM grades WHERE course_id = ?)", courseId);
+                + " + (SELECT COUNT(*) FROM grades WHERE course_id = ?)"
+                + " + (SELECT COUNT(*) FROM lessons WHERE course_id = ?)", courseId);
     }
 
     @Override
     protected Course map(ResultSet rs) throws SQLException {
+        return map(rs, "");
+    }
+
+    /** Строка → курс. prefix — приставка колонок в JOIN-запросе LessonRepository ("c_"), здесь "". */
+    static Course map(ResultSet rs, String prefix) throws SQLException {
         Course c = new Course(
-                rs.getString("code"),
-                rs.getString("name_kk"),
-                rs.getString("name_ru"),
-                rs.getInt("credits"),
-                rs.getInt("lecture_hours"),
-                rs.getInt("practice_hours"),
-                rs.getInt("lab_hours"),
-                rs.getString("department"));
-        c.setId(rs.getLong("id"));
+                rs.getString(prefix + "code"),
+                rs.getString(prefix + "name_kk"),
+                rs.getString(prefix + "name_ru"),
+                rs.getInt(prefix + "credits"),
+                rs.getInt(prefix + "lecture_hours"),
+                rs.getInt(prefix + "practice_hours"),
+                rs.getInt(prefix + "lab_hours"),
+                rs.getString(prefix + "department"));
+        c.setId(rs.getLong(prefix + "id"));
         return c;
     }
 

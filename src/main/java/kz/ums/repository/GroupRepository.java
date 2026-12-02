@@ -50,23 +50,29 @@ public class GroupRepository extends AbstractReferenceRepository<StudentGroup> {
                 ps -> ps.setString(1, code.trim().toUpperCase()));
     }
 
-    /** На группу ссылаются студенты и нагрузки. */
+    /** На группу ссылаются студенты, нагрузки и занятия расписания. */
     @Override
     public int countReferences(Long groupId) {
         return countWithId("SELECT (SELECT COUNT(*) FROM students WHERE group_id = ?)"
-                + " + (SELECT COUNT(*) FROM course_assignments WHERE group_id = ?)", groupId);
+                + " + (SELECT COUNT(*) FROM course_assignments WHERE group_id = ?)"
+                + " + (SELECT COUNT(*) FROM lessons WHERE group_id = ?)", groupId);
     }
 
     @Override
     protected StudentGroup map(ResultSet rs) throws SQLException {
-        long curator = rs.getLong("curator_id");
+        return map(rs, "");
+    }
+
+    /** Строка → группа. prefix — приставка колонок в JOIN-запросе LessonRepository ("g_"), здесь "". */
+    static StudentGroup map(ResultSet rs, String prefix) throws SQLException {
+        long curator = rs.getLong(prefix + "curator_id");
         Long curatorId = rs.wasNull() ? null : curator; // getLong возвращает 0 для NULL, поэтому wasNull
         StudentGroup g = new StudentGroup(
-                rs.getString("code"),
-                rs.getString("specialty"),
-                rs.getInt("admission_year"),
+                rs.getString(prefix + "code"),
+                rs.getString(prefix + "specialty"),
+                rs.getInt(prefix + "admission_year"),
                 curatorId);
-        g.setId(rs.getLong("id"));
+        g.setId(rs.getLong(prefix + "id"));
         return g;
     }
 

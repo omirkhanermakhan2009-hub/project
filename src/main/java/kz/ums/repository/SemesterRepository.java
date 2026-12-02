@@ -59,22 +59,28 @@ public class SemesterRepository extends AbstractReferenceRepository<Semester> {
         }
     }
 
-    /** На семестр ссылаются нагрузки и оценки. */
+    /** На семестр ссылаются нагрузки, оценки и занятия расписания. */
     @Override
     public int countReferences(Long semesterId) {
         return countWithId("SELECT (SELECT COUNT(*) FROM course_assignments WHERE semester_id = ?)"
-                + " + (SELECT COUNT(*) FROM grades WHERE semester_id = ?)", semesterId);
+                + " + (SELECT COUNT(*) FROM grades WHERE semester_id = ?)"
+                + " + (SELECT COUNT(*) FROM lessons WHERE semester_id = ?)", semesterId);
     }
 
     @Override
     protected Semester map(ResultSet rs) throws SQLException {
+        return map(rs, "");
+    }
+
+    /** Строка → семестр. prefix — приставка колонок в JOIN-запросе LessonRepository ("s_"), здесь "". */
+    static Semester map(ResultSet rs, String prefix) throws SQLException {
         Semester s = new Semester(
-                rs.getString("academic_year"),
-                rs.getInt("number"),
-                toDate(rs.getString("start_date")),
-                toDate(rs.getString("end_date")),
-                rs.getInt("is_current") == 1);
-        s.setId(rs.getLong("id"));
+                rs.getString(prefix + "academic_year"),
+                rs.getInt(prefix + "number"),
+                toDate(rs.getString(prefix + "start_date")),
+                toDate(rs.getString(prefix + "end_date")),
+                rs.getInt(prefix + "is_current") == 1);
+        s.setId(rs.getLong(prefix + "id"));
         return s;
     }
 

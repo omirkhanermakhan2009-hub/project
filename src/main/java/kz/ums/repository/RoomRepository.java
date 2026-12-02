@@ -44,24 +44,26 @@ public class RoomRepository extends AbstractReferenceRepository<Room> {
         }
     }
 
-    /**
-     * Пока на аудитории никто не ссылается: таблица занятий появится в 03_lessons.sql (задача 3В),
-     * тогда здесь будет SELECT COUNT(*) FROM lessons WHERE room_id = ?.
-     */
+    /** На аудиторию ссылаются только занятия расписания. */
     @Override
     public int countReferences(Long roomId) {
-        return 0;
+        return countWithId("SELECT COUNT(*) FROM lessons WHERE room_id = ?", roomId);
     }
 
     @Override
     protected Room map(ResultSet rs) throws SQLException {
+        return map(rs, "");
+    }
+
+    /** Строка → аудитория. prefix — приставка колонок в JOIN-запросе LessonRepository ("r_"), здесь "". */
+    static Room map(ResultSet rs, String prefix) throws SQLException {
         Room r = new Room(
-                rs.getString("number"),
-                rs.getString("building"),
-                rs.getInt("capacity"),
-                RoomType.valueOf(rs.getString("type")), // в базе имя константы enum: 'LAB'
-                rs.getString("equipment"));
-        r.setId(rs.getLong("id"));
+                rs.getString(prefix + "number"),
+                rs.getString(prefix + "building"),
+                rs.getInt(prefix + "capacity"),
+                RoomType.valueOf(rs.getString(prefix + "type")), // в базе имя константы enum: 'LAB'
+                rs.getString(prefix + "equipment"));
+        r.setId(rs.getLong(prefix + "id"));
         return r;
     }
 
