@@ -1,0 +1,151 @@
+@startuml people-services
+!pragma layout smetana
+' Модуль «Люди и вход»: репозитории, сервисы, права, исключения.
+title Люди и вход — репозитории и сервисы
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+interface "Repository<T, ID>" as Repository {
+  + save(entity : T) : T
+  + findById(id : ID) : Optional<T>
+  + findAll() : List<T>
+  + update(entity : T)
+  + delete(id : ID)
+}
+
+abstract class "AbstractJdbcRepository<T>" as AbstractJdbcRepository {
+  # db : DatabaseManager
+  # {abstract} tableName() : String
+  # {abstract} map(rs : ResultSet) : T
+  # query(sql : String, binder : Binder) : List<T>
+  # queryOne(sql : String, binder : Binder) : Optional<T>
+  # execute(sql : String, binder : Binder) : int
+  # insert(sql : String, binder : Binder) : long
+  # {static} isUniqueViolation(e : SQLException, column : String) : boolean
+}
+
+class DatabaseManager {
+  - url : String
+  + {static} fromConfig() : DatabaseManager
+  + {static} forUrl(url : String) : DatabaseManager
+  + getConnection() : Connection
+  + initSchema()
+}
+
+class StudentRepository {
+  + findByIin(iin : String) : Optional<Student>
+  + findByGroup(groupId : Long) : List<Student>
+  + search(text : String) : List<Student>
+  + updateGroup(studentId : Long, groupId : Long)
+}
+
+class TeacherRepository {
+  + findByIin(iin : String) : Optional<Teacher>
+}
+
+class UserRepository {
+  + findByLogin(login : String) : Optional<User>
+}
+
+interface StudentProvider {
+  + findAll() : List<Student>
+  + findById(id : Long) : Optional<Student>
+  + findByGroup(groupId : Long) : List<Student>
+  + assignToGroup(studentId : Long, groupId : Long)
+}
+
+interface TeacherProvider {
+  + findAll() : List<Teacher>
+  + findById(id : Long) : Optional<Teacher>
+}
+
+class StudentService {
+  + create(s : Student) : Student
+  + update(s : Student)
+  + delete(id : Long)
+  + changeStatus(id : Long, status : StudentStatus, reason : String)
+  + search(query : String) : List<Student>
+  + sortBy(list : List<Student>, field : SortField, ascending : boolean) : List<Student>
+  + importFromCsv(file : Path) : ImportResult
+}
+
+class TeacherService {
+  + create(t : Teacher) : Teacher
+  + update(t : Teacher)
+  + delete(id : Long)
+  + search(query : String) : List<Teacher>
+}
+
+class AuthService {
+  - failures : Map<String, Integer>
+  - lockedUntil : Map<String, Instant>
+  + login(login : String, password : String) : User
+  + logout()
+  + registerUser(login : String, password : String, role : Role, personId : Long) : User
+}
+
+class AccessPolicy <<utility>> {
+  - {static} PERMISSIONS : Map<Role, Set<Permission>>
+  + {static} can(role : Role, p : Permission) : boolean
+  + {static} can(p : Permission) : boolean
+  + {static} require(p : Permission)
+}
+
+class SessionContext <<singleton>> {
+  - currentUser : User
+  + {static} getInstance() : SessionContext
+  + getRole() : Role
+}
+
+enum SortField {
+  LAST_NAME
+  IIN
+  GROUP
+  GPA
+}
+
+class ImportResult <<record>> {
+  imported : int
+  errors : List<String>
+}
+
+class UmsException
+class DuplicateIinException {
+  - iin : String
+}
+class AuthenticationException
+class ValidationException
+class AccessDeniedException
+class DataAccessException
+
+Repository <|.. AbstractJdbcRepository
+AbstractJdbcRepository <|-- StudentRepository
+AbstractJdbcRepository <|-- TeacherRepository
+AbstractJdbcRepository <|-- UserRepository
+AbstractJdbcRepository --> "1" DatabaseManager
+
+StudentProvider <|.. StudentService
+TeacherProvider <|.. TeacherService
+StudentService --> "1" StudentRepository
+TeacherService --> "1" TeacherRepository
+AuthService --> "1" UserRepository
+AuthService ..> SessionContext
+StudentService ..> AccessPolicy
+TeacherService ..> AccessPolicy
+AccessPolicy ..> SessionContext
+StudentService ..> SortField
+StudentService ..> ImportResult
+
+Exception <|-- UmsException
+UmsException <|-- DuplicateIinException
+UmsException <|-- AuthenticationException
+UmsException <|-- ValidationException
+RuntimeException <|-- AccessDeniedException
+RuntimeException <|-- DataAccessException
+
+StudentRepository ..> DuplicateIinException : throws
+AuthService ..> AuthenticationException : throws
+AccessPolicy ..> AccessDeniedException : throws
+StudentService ..> ValidationException : throws
+@enduml

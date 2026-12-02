@@ -1,0 +1,142 @@
+@startuml people-model
+!pragma layout smetana
+' Модуль «Люди и вход»: модель (наследование, интерфейсы, перечисления).
+title Люди и вход — модель
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+abstract class BaseEntity {
+  - id : Long
+  + getId() : Long
+  + setId(id : Long)
+  + equals(o : Object) : boolean
+  + hashCode() : int
+}
+
+abstract class Person {
+  - lastName : String
+  - firstName : String
+  - middleName : String
+  - iin : String
+  - birthDate : LocalDate
+  - email : String
+  - phone : String
+  + {abstract} getRole() : Role
+  + {abstract} describe() : String
+  + getShortName() : String
+  + setIin(iin : String)
+  + setBirthDate(d : LocalDate)
+  + setEmail(email : String)
+}
+
+class Student {
+  - groupId : Long
+  - status : StudentStatus
+  - statusReason : String
+  - enrolledOn : LocalDate
+  - gradeProvider : GradeProvider
+  + getRole() : Role
+  + describe() : String
+  + getGpa() : BigDecimal
+  + getGrades() : List<Grade>
+  + setGradeProvider(p : GradeProvider)
+}
+
+class Teacher {
+  - department : String
+  - position : String
+  - degree : String
+  - weeklyHours : int
+  + getRole() : Role
+  + describe() : String
+}
+
+class Administrator {
+  - officeName : String
+  + getRole() : Role
+  + describe() : String
+}
+
+class User {
+  - login : String
+  - passwordHash : String
+  - salt : String
+  - role : Role
+  - personId : Long
+  - hasher : PasswordHasher
+  + checkPassword(password : String) : boolean
+  + getRole() : Role
+}
+
+interface Authenticatable {
+  + checkPassword(password : String) : boolean
+  + getRole() : Role
+}
+
+interface Gradable {
+  + getGpa() : BigDecimal
+  + getGrades() : List<Grade>
+}
+
+interface GradeProvider {
+  + findByStudent(studentId : Long) : List<Grade>
+  + findByCourseAndSemester(courseId : Long, semesterId : Long) : List<Grade>
+  + gpaOf(studentId : Long) : BigDecimal
+}
+
+interface PasswordHasher {
+  + hash(password : String) : String
+  + verify(password : String, stored : String) : boolean
+}
+
+class Pbkdf2PasswordHasher {
+  - {static} ITERATIONS : int = 120000
+  - {static} SALT_BYTES : int = 16
+  + hash(password : String) : String
+  + verify(password : String, stored : String) : boolean
+  + {static} saltOf(stored : String) : String
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+enum StudentStatus {
+  ACTIVE
+  ACADEMIC_LEAVE
+  EXPELLED
+  GRADUATED
+}
+
+enum Permission {
+  VIEW_STUDENTS
+  EDIT_STUDENTS
+  MANAGE_TEACHERS
+  EDIT_GRADES
+  VIEW_OWN_GRADES
+  VIEW_SCHEDULE
+  MANAGE_SCHEDULE
+  MANAGE_REFERENCE
+  VIEW_REPORTS
+  MANAGE_USERS
+}
+
+BaseEntity <|-- Person
+BaseEntity <|-- User
+Person <|-- Student
+Person <|-- Teacher
+Person <|-- Administrator
+
+Gradable <|.. Student
+Authenticatable <|.. User
+PasswordHasher <|.. Pbkdf2PasswordHasher
+
+Student --> "1" StudentStatus
+Student --> "0..1" GradeProvider : оценки и GPA
+User --> "1" Role
+User --> "1" PasswordHasher
+User ..> "0..1" Person : personId
+@enduml

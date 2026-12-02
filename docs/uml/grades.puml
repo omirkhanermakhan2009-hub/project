@@ -1,0 +1,124 @@
+@startuml grades
+!pragma layout smetana
+' Модуль «Оценки и GPA».
+title Оценки и GPA
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+class Grade {
+  - studentId : Long
+  - courseId : Long
+  - semesterId : Long
+  - rk1 : Integer
+  - rk2 : Integer
+  - exam : Integer
+}
+
+class ScaleEntry <<record>> {
+  minScore : int
+  maxScore : int
+  letter : String
+  points : BigDecimal
+}
+
+class GradeResult <<record>> {
+  total : BigDecimal
+  letter : String
+  points : BigDecimal
+  admitted : boolean
+  complete : boolean
+}
+
+class GradeCalculator {
+  - weightRk1 : BigDecimal
+  - weightRk2 : BigDecimal
+  - weightExam : BigDecimal
+  - admissionThreshold : BigDecimal
+  - scale : TreeMap<Integer, ScaleEntry>
+  + {static} fromConfig(config : Properties, scale : List<ScaleEntry>) : GradeCalculator
+  + total(g : Grade) : BigDecimal
+  + scaleFor(total : BigDecimal) : ScaleEntry
+  + isAdmitted(g : Grade) : boolean
+  + evaluate(g : Grade) : GradeResult
+}
+
+class GpaCalculator {
+  + cumulativeGpa(grades : List<Grade>, credits : Map<Long, Integer>) : BigDecimal
+  + gpaBySemester(grades : List<Grade>, credits : Map<Long, Integer>, semesters : Map<Long, Semester>) : Map<Semester, BigDecimal>
+}
+
+interface GradeProvider {
+  + findByStudent(studentId : Long) : List<Grade>
+  + findByCourseAndSemester(courseId : Long, semesterId : Long) : List<Grade>
+  + gpaOf(studentId : Long) : BigDecimal
+}
+
+interface CourseProvider {
+  + findAll() : List<Course>
+  + findById(id : Long) : Optional<Course>
+}
+
+interface SemesterProvider {
+  + findAll() : List<Semester>
+  + findById(id : Long) : Optional<Semester>
+}
+
+class GradeService {
+  + setGrade(g : Grade)
+  + saveGradebook(gradebook : List<Grade>)
+  + evaluate(g : Grade) : GradeResult
+  + getTranscript(studentId : Long) : Map<Semester, List<Grade>>
+  + gpaBySemester(studentId : Long) : Map<Semester, BigDecimal>
+}
+
+class GradeRepository {
+  + findByStudent(studentId : Long) : List<Grade>
+  + findByCourseAndSemester(courseId : Long, semesterId : Long) : List<Grade>
+  + saveAll(grades : List<Grade>)
+}
+
+class GradeScaleRepository {
+  + findAll() : List<ScaleEntry>
+}
+
+abstract class "AbstractJdbcRepository<T>" as AbstractJdbcRepository
+interface Gradable {
+  + getGpa() : BigDecimal
+  + getGrades() : List<Grade>
+}
+class Student
+
+class InvalidGradeException {
+  - value : int
+}
+class UmsException
+
+GradeProvider <|.. GradeService
+Gradable <|.. Student
+AbstractJdbcRepository <|-- GradeRepository
+
+GradeService --> "1" GradeRepository
+GradeService --> "1" CourseProvider : кредиты курса
+GradeService --> "1" SemesterProvider
+GradeService --> "1" GradeCalculator
+GradeService --> "1" GpaCalculator
+GpaCalculator --> "1" GradeCalculator
+GradeCalculator o-- "*" ScaleEntry
+GradeCalculator ..> GradeResult
+GradeScaleRepository ..> ScaleEntry
+GradeRepository ..> Grade
+Student --> "0..1" GradeProvider
+
+UmsException <|-- InvalidGradeException
+GradeService ..> InvalidGradeException : throws
+
+note right of GpaCalculator
+  GPA = Σ(баллы × кредиты) / Σ кредиты
+  BigDecimal, HALF_UP, 2 знака
+end note
+note bottom of CourseProvider
+  Реализует модуль справочников
+  (второй участник).
+end note
+@enduml

@@ -1,0 +1,100 @@
+@startuml ui
+!pragma layout smetana
+' Экраны JavaFX лидера: контроллеры, вспомогательные классы и сервисы, которые они вызывают.
+title Экраны (JavaFX) — вход, студенты, преподаватели, оценки
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+class Main {
+  + start(stage : Stage)
+}
+
+class AppContext <<singleton>> {
+  + auth : AuthService
+  + students : StudentService
+  + teachers : TeacherService
+  + grades : GradeService
+  + {static} init(db : DatabaseManager)
+  + {static} get() : AppContext
+}
+
+class ViewManager <<utility>> {
+  + {static} show(fxml : String)
+  + {static} load(fxml : String) : Parent
+  + {static} reload()
+}
+
+class Async <<utility>> {
+  + {static} run(work, onSuccess, onError)
+}
+
+class Dialogs <<utility>> {
+  + {static} error(message : String)
+  + {static} confirm(message : String) : boolean
+}
+
+class I18n <<utility>> {
+  + {static} setLanguage(tag : String)
+  + {static} get(key : String) : String
+}
+
+class LoginController {
+  - onLogin()
+}
+class ShellController {
+  - open(name : String, button : ToggleButton)
+  - onLogout()
+}
+class StudentsController {
+  - reload()
+  - onAdd()
+  - onEdit()
+  - onDelete()
+  - onStatus()
+  - onImport()
+}
+class StudentForm {
+  ~ {static} show(existing : Student, groups : List<StudentGroup>, saver : Saver) : boolean
+}
+class TeachersController
+class TeacherForm
+class GradebookController {
+  - onLoad()
+  - onSave()
+}
+class MyGradesController {
+  - onExport()
+}
+
+class AuthService
+class StudentService
+class TeacherService
+class GradeService
+
+Main ..> AppContext
+Main ..> ViewManager
+AppContext *-- AuthService
+AppContext *-- StudentService
+AppContext *-- TeacherService
+AppContext *-- GradeService
+
+LoginController ..> AuthService
+LoginController ..> Async
+ShellController ..> ViewManager
+StudentsController ..> StudentService
+StudentsController ..> StudentForm
+TeachersController ..> TeacherService
+TeachersController ..> TeacherForm
+GradebookController ..> GradeService
+GradebookController ..> StudentService
+MyGradesController ..> GradeService
+StudentForm ..> Dialogs
+ViewManager ..> I18n
+
+note bottom of ShellController
+  Меню по роли. Разделы courses, groups,
+  rooms, schedule, reports — экраны
+  второго участника (пока заглушки).
+end note
+@enduml
