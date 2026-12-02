@@ -98,7 +98,7 @@ public class StudentService implements StudentProvider {
     @Override
     public List<Student> findAll() {
         AccessPolicy.require(Permission.VIEW_STUDENTS);
-        return students.findAll();
+        return attachAll(students.findAll());
     }
 
     /** Студент может открыть только свою запись (нужно, например, чтобы узнать свою группу для расписания). */
@@ -107,13 +107,13 @@ public class StudentService implements StudentProvider {
         if (!AccessPolicy.can(Permission.VIEW_STUDENTS) && !isOwnRecord(id)) {
             throw new AccessDeniedException("Недостаточно прав: " + Permission.VIEW_STUDENTS);
         }
-        return students.findById(id);
+        return students.findById(id).map(this::attach);
     }
 
     @Override
     public List<Student> findByGroup(Long groupId) {
         AccessPolicy.require(Permission.VIEW_STUDENTS);
-        return students.findByGroup(groupId);
+        return attachAll(students.findByGroup(groupId));
     }
 
     // ---------- поиск и сортировка ----------
@@ -122,9 +122,9 @@ public class StudentService implements StudentProvider {
     public List<Student> search(String query) {
         AccessPolicy.require(Permission.VIEW_STUDENTS);
         if (Validators.isBlank(query)) {
-            return students.findAll();
+            return attachAll(students.findAll());
         }
-        return students.search(query);
+        return attachAll(students.search(query));
     }
 
     /**
@@ -232,6 +232,17 @@ public class StudentService implements StudentProvider {
         if (s.getStatus() == StudentStatus.EXPELLED && Validators.isBlank(s.getStatusReason())) {
             throw new ValidationException("Для отчисления нужно указать причину");
         }
+    }
+
+    /** Подключает к студенту источник оценок, чтобы student.getGpa() и getGrades() работали (интерфейс Gradable). */
+    private Student attach(Student student) {
+        student.setGradeProvider(grades);
+        return student;
+    }
+
+    private List<Student> attachAll(List<Student> list) {
+        list.forEach(this::attach);
+        return list;
     }
 
     private boolean isOwnRecord(Long studentId) {

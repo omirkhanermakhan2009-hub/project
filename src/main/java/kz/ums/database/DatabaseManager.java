@@ -5,8 +5,6 @@ import kz.ums.exception.DataAccessException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -35,23 +33,7 @@ public final class DatabaseManager {
 
     /** URL берётся из ./config.properties рядом с программой, а если файла нет — из ресурсов. */
     public static DatabaseManager fromConfig() {
-        Properties props = new Properties();
-        Path external = Path.of("config.properties");
-        try {
-            if (Files.exists(external)) {
-                try (InputStream in = Files.newInputStream(external)) {
-                    props.load(in);
-                }
-            } else {
-                try (InputStream in = DatabaseManager.class.getResourceAsStream("/config.properties")) {
-                    if (in != null) {
-                        props.load(in);
-                    }
-                }
-            }
-        } catch (IOException e) {
-            throw new IllegalStateException("Не удалось прочитать config.properties", e);
-        }
+        Properties props = kz.ums.util.AppConfig.load();
         return new DatabaseManager(props.getProperty("db.url", "jdbc:sqlite:ums.db"));
     }
 
