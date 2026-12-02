@@ -1,15 +1,24 @@
 package kz.ums;
 
 import kz.ums.database.DatabaseManager;
-import kz.ums.repository.CourseReadRepository;
+import kz.ums.repository.CourseRepository;
 import kz.ums.repository.GradeRepository;
 import kz.ums.repository.GradeScaleRepository;
-import kz.ums.repository.GroupReadRepository;
-import kz.ums.repository.SemesterReadRepository;
+import kz.ums.repository.GroupRepository;
+import kz.ums.repository.LessonRepository;
+import kz.ums.repository.RoomRepository;
+import kz.ums.repository.SemesterRepository;
 import kz.ums.repository.StudentRepository;
+import kz.ums.repository.TimeSlotRepository;
 import kz.ums.repository.TeacherRepository;
 import kz.ums.repository.UserRepository;
 import kz.ums.service.AuthService;
+import kz.ums.service.ConflictChecker;
+import kz.ums.service.CourseService;
+import kz.ums.service.ScheduleService;
+import kz.ums.service.GroupService;
+import kz.ums.service.RoomService;
+import kz.ums.service.SemesterService;
 import kz.ums.service.GpaCalculator;
 import kz.ums.service.GradeCalculator;
 import kz.ums.service.GradeService;
@@ -33,23 +42,30 @@ public final class AppContext {
     public final StudentService students;
     public final TeacherService teachers;
     public final GradeService grades;
-    public final CourseReadRepository courses;
-    public final GroupReadRepository groups;
-    public final SemesterReadRepository semesters;
+    // модуль друга: справочники и расписание
+    public final CourseService courses;
+    public final GroupService groups;
+    public final SemesterService semesters;
+    public final RoomService rooms;
+    public final TimeSlotRepository timeSlots;
+    public final ScheduleService schedule;
 
     private AppContext(DatabaseManager db, PasswordHasher hasher) {
         this.db = db;
         this.hasher = hasher;
-        this.courses = new CourseReadRepository(db);
-        this.groups = new GroupReadRepository(db);
-        this.semesters = new SemesterReadRepository(db);
+        this.teachers = new TeacherService(new TeacherRepository(db));
+        this.courses = new CourseService(new CourseRepository(db));
+        this.groups = new GroupService(new GroupRepository(db), teachers);
+        this.semesters = new SemesterService(new SemesterRepository(db));
+        this.rooms = new RoomService(new RoomRepository(db));
 
         GradeCalculator gradeCalculator = GradeCalculator.fromConfig(AppConfig.load(),
                 new GradeScaleRepository(db).findAll());
         this.grades = new GradeService(new GradeRepository(db), courses, semesters,
                 gradeCalculator, new GpaCalculator(gradeCalculator));
         this.students = new StudentService(new StudentRepository(db), grades);
-        this.teachers = new TeacherService(new TeacherRepository(db));
+        this.timeSlots = new TimeSlotRepository(db);
+        this.schedule = new ScheduleService(new LessonRepository(db), new ConflictChecker(students), students);
         this.auth = new AuthService(new UserRepository(db, hasher), hasher);
     }
 
