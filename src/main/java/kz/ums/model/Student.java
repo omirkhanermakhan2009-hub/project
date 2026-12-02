@@ -1,37 +1,64 @@
 package kz.ums.model;
 
-/** Студент. Пока только поля: лидер позже сделает Person и добавит проверки (не ломая этот контракт). */
-public class Student extends BaseEntity {
+import kz.ums.interfaces.Gradable;
+import kz.ums.interfaces.GradeProvider;
 
-    private String lastName;
-    private String firstName;
-    private String middleName;
-    private String iin;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+/** Студент. Оценки и GPA берёт у GradeProvider; формулы GPA здесь нет. */
+public class Student extends Person implements Gradable {
+
     private Long groupId;
+    private StudentStatus status = StudentStatus.ACTIVE;
+    private LocalDate enrolledOn;
+
+    /** Источник оценок. Не хранится в базе, подставляется сервисом. */
+    private GradeProvider gradeProvider;
 
     public Student() {
     }
 
     public Student(String lastName, String firstName, String middleName, String iin, Long groupId) {
-        this.lastName = lastName;
-        this.firstName = firstName;
-        this.middleName = middleName;
-        this.iin = iin;
+        super(lastName, firstName, middleName, iin);
         this.groupId = groupId;
     }
 
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
+    @Override
+    public Role getRole() {
+        return Role.STUDENT;
+    }
 
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
+    @Override
+    public String describe() {
+        return "Студент " + getShortName() + ", ИИН " + getIin() + ", статус " + status;
+    }
 
-    public String getMiddleName() { return middleName; }
-    public void setMiddleName(String middleName) { this.middleName = middleName; }
+    @Override
+    public BigDecimal getGpa() {
+        return gradeProvider == null ? new BigDecimal("0.00") : gradeProvider.gpaOf(getId());
+    }
 
-    public String getIin() { return iin; }
-    public void setIin(String iin) { this.iin = iin; }
+    @Override
+    public List<Grade> getGrades() {
+        return gradeProvider == null ? List.of() : gradeProvider.findByStudent(getId());
+    }
+
+    public void setGradeProvider(GradeProvider gradeProvider) { this.gradeProvider = gradeProvider; }
 
     public Long getGroupId() { return groupId; }
     public void setGroupId(Long groupId) { this.groupId = groupId; }
+
+    public StudentStatus getStatus() { return status; }
+
+    public void setStatus(StudentStatus status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Статус не может быть пустым");
+        }
+        this.status = status;
+    }
+
+    public LocalDate getEnrolledOn() { return enrolledOn; }
+    public void setEnrolledOn(LocalDate enrolledOn) { this.enrolledOn = enrolledOn; }
 }

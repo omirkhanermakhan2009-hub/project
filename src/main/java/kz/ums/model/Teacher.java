@@ -1,32 +1,50 @@
 package kz.ums.model;
 
-/** Преподаватель. Пока только поля. */
-public class Teacher extends BaseEntity {
+/** Преподаватель. */
+public class Teacher extends Person {
 
-    private String lastName;
-    private String firstName;
-    private String middleName;
     private String department;
+    private String position;
+    private String degree;
+    private int weeklyHours;
 
     public Teacher() {
     }
 
+    /** ИИН в старом конструкторе не было: контракт 2а сохранён, ИИН задаётся сеттером. */
     public Teacher(String lastName, String firstName, String middleName, String department) {
-        this.lastName = lastName;
-        this.firstName = firstName;
-        this.middleName = middleName;
+        setLastName(lastName);
+        setFirstName(firstName);
+        setMiddleName(middleName);
         this.department = department;
     }
 
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
+    @Override
+    public Role getRole() {
+        return Role.TEACHER;
+    }
 
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
-
-    public String getMiddleName() { return middleName; }
-    public void setMiddleName(String middleName) { this.middleName = middleName; }
+    @Override
+    public String describe() {
+        return "Преподаватель " + getShortName() + ", кафедра " + department
+                + (position == null ? "" : ", " + position);
+    }
 
     public String getDepartment() { return department; }
     public void setDepartment(String department) { this.department = department; }
+
+    public String getPosition() { return position; }
+    public void setPosition(String position) { this.position = position; }
+
+    public String getDegree() { return degree; }
+    public void setDegree(String degree) { this.degree = degree; }
+
+    public int getWeeklyHours() { return weeklyHours; }
+
+    public void setWeeklyHours(int weeklyHours) {
+        if (weeklyHours < 0) {
+            throw new IllegalArgumentException("Нагрузка не может быть отрицательной");
+        }
+        this.weeklyHours = weeklyHours;
+    }
 }
