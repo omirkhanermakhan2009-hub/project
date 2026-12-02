@@ -9,7 +9,8 @@ import java.util.UUID;
 
 /**
  * Своя in-memory база на каждый тест. Живёт, пока открыт keeper (одно соединение держит базу в памяти).
- * Таблицы друга (01_reference.sql) пока заменены заглушками с одним столбцом id.
+ * Справочные строки (группы, курсы, семестр) нужны для внешних ключей. Если настоящей 01_reference.sql
+ * в проекте ещё нет, таблицы заменяются заглушками с одним столбцом id.
  */
 public final class RepositoryTestSupport implements AutoCloseable {
 
@@ -24,9 +25,27 @@ public final class RepositoryTestSupport implements AutoCloseable {
             st.execute("CREATE TABLE IF NOT EXISTS student_groups (id INTEGER PRIMARY KEY)");
             st.execute("CREATE TABLE IF NOT EXISTS courses (id INTEGER PRIMARY KEY)");
             st.execute("CREATE TABLE IF NOT EXISTS semesters (id INTEGER PRIMARY KEY)");
-            st.execute("INSERT OR IGNORE INTO student_groups (id) VALUES (1), (2)");
-            st.execute("INSERT OR IGNORE INTO courses (id) VALUES (1), (2)");
-            st.execute("INSERT OR IGNORE INTO semesters (id) VALUES (1)");
+
+            seed(st,
+                    "INSERT INTO student_groups (id, code, specialty, admission_year) VALUES (1,'G-1','CS',2024), (2,'G-2','CS',2024)",
+                    "INSERT INTO student_groups (id) VALUES (1), (2)");
+            seed(st,
+                    "INSERT INTO courses (id, code, name_kk, name_ru, credits, department) VALUES "
+                            + "(1,'C-1','Курс 1','Курс 1',3,'IT'), (2,'C-2','Курс 2','Курс 2',4,'IT')",
+                    "INSERT INTO courses (id) VALUES (1), (2)");
+            seed(st,
+                    "INSERT INTO semesters (id, academic_year, number, start_date, end_date, is_current) "
+                            + "VALUES (1,'2026-2027',1,'2026-09-01','2026-12-31',1)",
+                    "INSERT INTO semesters (id) VALUES (1)");
+        }
+    }
+
+    /** Пробует вставить строки настоящей схемы; если таблица-заглушка, вставляет только id. */
+    private static void seed(Statement st, String full, String stub) throws SQLException {
+        try {
+            st.execute(full);
+        } catch (SQLException e) {
+            st.execute(stub);
         }
     }
 
