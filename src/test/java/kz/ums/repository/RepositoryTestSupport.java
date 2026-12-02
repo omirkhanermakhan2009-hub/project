@@ -35,8 +35,8 @@ public final class RepositoryTestSupport implements AutoCloseable {
                     "INSERT INTO courses (id) VALUES (1), (2)");
             seed(st,
                     "INSERT INTO semesters (id, academic_year, number, start_date, end_date, is_current) "
-                            + "VALUES (1,'2026-2027',1,'2026-09-01','2026-12-31',1), "
-                            + "(2,'2026-2027',2,'2027-01-15','2027-05-31',0)",
+                            + "VALUES (1,'2030-2031',1,'2030-09-01','2030-12-31',1), "
+                            + "(2,'2030-2031',2,'2031-01-15','2031-05-31',0)",
                     "INSERT INTO semesters (id) VALUES (1), (2)");
         }
     }

@@ -1,0 +1,82 @@
+/* Общий стиль UMS: тёмно-синее меню, светлый фон, акцентный синий. */
+.root {
+    -fx-font-family: "Segoe UI", "Roboto", sans-serif;
+    -fx-font-size: 14px;
+    -fx-base: #f4f6fa;
+    -fx-accent: #2f6fed;
+    -fx-focus-color: #2f6fed;
+    -fx-faint-focus-color: transparent;
+}
+
+/* ---------- вход ---------- */
+.login-root { -fx-background-color: linear-gradient(to bottom right, #1b2845, #2f6fed); }
+.login-card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-padding: 36 40 32 40;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.30), 30, 0.1, 0, 10);
+}
+.brand { -fx-font-size: 34px; -fx-font-weight: bold; -fx-text-fill: #1b2845; }
+.subtitle { -fx-text-fill: #667085; -fx-font-size: 13px; }
+.field-label { -fx-text-fill: #344054; -fx-font-weight: bold; -fx-font-size: 12px; }
+.demo-hint { -fx-text-fill: #667085; -fx-font-size: 12px; -fx-background-color: #f1f5ff; -fx-background-radius: 8; -fx-padding: 8 10 8 10; }
+
+/* ---------- каркас ---------- */
+.sidebar { -fx-background-color: #1b2845; -fx-padding: 22 14 18 14; }
+.sidebar-brand { -fx-text-fill: white; -fx-font-size: 26px; -fx-font-weight: bold; }
+.sidebar-sub { -fx-text-fill: #9db0d4; -fx-font-size: 11px; }
+.nav-button {
+    -fx-background-color: transparent; -fx-text-fill: #c9d6f2;
+    -fx-alignment: CENTER_LEFT; -fx-padding: 10 14 10 14; -fx-background-radius: 8; -fx-cursor: hand;
+    -fx-font-size: 14px;
+}
+.nav-button:hover { -fx-background-color: #263a63; }
+.nav-button:selected { -fx-background-color: #2f6fed; -fx-text-fill: white; -fx-font-weight: bold; }
+.user-name { -fx-text-fill: white; -fx-font-weight: bold; }
+.user-role { -fx-text-fill: #9db0d4; -fx-font-size: 12px; }
+.lang-button { -fx-background-color: #263a63; -fx-text-fill: #c9d6f2; -fx-background-radius: 6; -fx-padding: 4 10 4 10; -fx-cursor: hand; }
+.lang-button:selected { -fx-background-color: #2f6fed; -fx-text-fill: white; }
+.logout-button { -fx-background-color: transparent; -fx-text-fill: #ff9b9b; -fx-cursor: hand; -fx-padding: 6 0 0 0; }
+.content { -fx-background-color: #f4f6fa; }
+
+/* ---------- страницы ---------- */
+.page { -fx-padding: 26 30 22 30; -fx-spacing: 14; }
+.page-title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #1b2845; }
+.muted { -fx-text-fill: #667085; }
+.card { -fx-background-color: white; -fx-background-radius: 12; -fx-padding: 14; -fx-effect: dropshadow(gaussian, rgba(16,24,40,0.07), 12, 0, 0, 2); }
+.placeholder { -fx-background-color: #f4f6fa; }
+
+/* ---------- кнопки и поля ---------- */
+.primary-button { -fx-background-color: #2f6fed; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 9 18 9 18; -fx-cursor: hand; }
+.primary-button:hover { -fx-background-color: #2459c7; }
+.secondary-button { -fx-background-color: white; -fx-text-fill: #1b2845; -fx-border-color: #d0d5dd; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 16 8 16; -fx-cursor: hand; }
+.secondary-button:hover { -fx-background-color: #f1f5ff; }
+.danger-button { -fx-background-color: white; -fx-text-fill: #c0392b; -fx-border-color: #f1b5ae; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 16 8 16; -fx-cursor: hand; }
+.danger-button:hover { -fx-background-color: #fdf0ee; }
+.text-field, .password-field, .combo-box-base, .date-picker .text-field {
+    -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #d0d5dd; -fx-background-color: white; -fx-padding: 6 10 6 10;
+}
+.combo-box-base { -fx-padding: 2 4 2 4; }
+.text-field:focused, .password-field:focused { -fx-border-color: #2f6fed; }
+.invalid { -fx-border-color: #d92d20 !important; -fx-background-color: #fff5f4; }
+.error-text { -fx-text-fill: #d92d20; -fx-font-size: 13px; -fx-wrap-text: true; }
+.success-text { -fx-text-fill: #12803c; -fx-font-size: 13px; -fx-font-weight: bold; }
+
+/* ---------- таблицы ---------- */
+.table-view { -fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e4e7ec; -fx-border-radius: 12; }
+.table-view .column-header-background { -fx-background-color: #f1f5ff; -fx-background-radius: 12 12 0 0; }
+.table-view .column-header { -fx-background-color: transparent; -fx-border-color: transparent; }
+.table-view .column-header .label { -fx-text-fill: #344054; -fx-font-weight: bold; -fx-font-size: 12px; }
+.table-row-cell { -fx-cell-size: 38px; -fx-border-color: transparent; }
+.table-row-cell:odd { -fx-background-color: #fafbfd; }
+.table-row-cell:selected { -fx-background-color: #dbe7ff; }
+.table-row-cell:selected .text { -fx-fill: #1b2845; }
+.table-cell { -fx-alignment: CENTER_LEFT; }
+.num-cell { -fx-alignment: CENTER; }
+
+/* ---------- показатели ---------- */
+.stat-chip { -fx-background-color: #eaf1ff; -fx-background-radius: 20; -fx-padding: 6 14 6 14; -fx-text-fill: #2459c7; -fx-font-weight: bold; }
+.gpa-big { -fx-font-size: 34px; -fx-font-weight: bold; -fx-text-fill: #2f6fed; }
+
+.dialog-pane { -fx-background-color: white; }
+.dialog-pane .header-panel { -fx-background-color: white; }

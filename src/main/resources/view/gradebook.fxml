@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="kz.ums.controller.GradebookController" styleClass="page">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="%gradebook.title" styleClass="page-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="saveButton" text="%gradebook.save" styleClass="primary-button" onAction="#onSave" disable="true"/>
+    </HBox>
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="card">
+        <Label text="%gradebook.course" styleClass="field-label" minWidth="-Infinity"/>
+        <ComboBox fx:id="courseBox" prefWidth="250" minWidth="160"/>
+        <Label text="%gradebook.group" styleClass="field-label" minWidth="-Infinity"/>
+        <ComboBox fx:id="groupBox" prefWidth="120" minWidth="90"/>
+        <Label text="%gradebook.semester" styleClass="field-label" minWidth="-Infinity"/>
+        <ComboBox fx:id="semesterBox" prefWidth="170" minWidth="120"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="%gradebook.load" styleClass="secondary-button" onAction="#onLoad" minWidth="-Infinity"/>
+    </HBox>
+    <Label text="%gradebook.hint" styleClass="muted" wrapText="true"/>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS" editable="true">
+        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+        <columns>
+            <TableColumn fx:id="studentColumn" text="%gradebook.col.student" minWidth="220" editable="false"/>
+            <TableColumn fx:id="rk1Column" text="%gradebook.col.rk1" minWidth="70" maxWidth="110" styleClass="num-cell"/>
+            <TableColumn fx:id="rk2Column" text="%gradebook.col.rk2" minWidth="70" maxWidth="110" styleClass="num-cell"/>
+            <TableColumn fx:id="examColumn" text="%gradebook.col.exam" minWidth="80" maxWidth="120" styleClass="num-cell"/>
+            <TableColumn fx:id="totalColumn" text="%gradebook.col.total" minWidth="80" maxWidth="120" editable="false" styleClass="num-cell"/>
+            <TableColumn fx:id="letterColumn" text="%gradebook.col.letter" minWidth="70" maxWidth="100" editable="false" styleClass="num-cell"/>
+            <TableColumn fx:id="admissionColumn" text="%gradebook.col.admission" minWidth="120" editable="false"/>
+        </columns>
+    </TableView>
+    <Label fx:id="messageLabel" managed="false" visible="false"/>
+</VBox>

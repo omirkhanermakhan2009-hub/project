@@ -5,7 +5,6 @@ import javafx.stage.Stage;
 import kz.ums.database.DatabaseManager;
 import kz.ums.database.DemoDataLoader;
 import kz.ums.exception.UmsException;
-import kz.ums.util.Pbkdf2PasswordHasher;
 import kz.ums.view.ViewManager;
 
 /** Точка входа. Только запуск: никакой логики здесь нет. */
@@ -13,14 +12,16 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) throws UmsException {
-        // Создаём таблицы при старте (файлов схемы ещё может не быть — тогда они пропускаются)
         DatabaseManager db = DatabaseManager.fromConfig();
         db.initSchema();
-        new DemoDataLoader(db, new Pbkdf2PasswordHasher()).load();
+        AppContext.init(db);
+        new DemoDataLoader(db, AppContext.get().hasher).load();
 
         ViewManager.init(stage);
         stage.setTitle("UMS");
-        ViewManager.show("main");
+        stage.setMinWidth(1000);
+        stage.setMinHeight(640);
+        ViewManager.show("login");
         stage.show();
     }
 
