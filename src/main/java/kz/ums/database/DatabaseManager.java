@@ -66,10 +66,25 @@ public final class DatabaseManager {
             try (Statement st = connection.createStatement()) {
                 st.execute("PRAGMA foreign_keys = ON");
             }
+            registerLowerFunction(connection);
             return connection;
         } catch (SQLException e) {
             throw new DataAccessException("Не удалось подключиться к базе: " + url, e);
         }
+    }
+
+    /**
+     * Встроенные lower() и LIKE в SQLite понимают регистр только у латиницы, а у кириллицы — нет.
+     * Поэтому добавляем свою SQL-функцию ulower(текст): она переводит в нижний регистр средствами Java.
+     */
+    private static void registerLowerFunction(Connection connection) throws SQLException {
+        org.sqlite.Function.create(connection, "ulower", new org.sqlite.Function() {
+            @Override
+            protected void xFunc() throws SQLException {
+                String value = value_text(0);
+                result(value == null ? null : value.toLowerCase(java.util.Locale.ROOT));
+            }
+        });
     }
 
     /** Выполняет файлы схем по порядку. Если файла ещё нет — пропускает. */
