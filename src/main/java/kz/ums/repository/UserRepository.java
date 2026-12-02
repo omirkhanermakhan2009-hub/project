@@ -36,7 +36,7 @@ public class UserRepository extends AbstractJdbcRepository<User> {
             }));
             return u;
         } catch (SQLException e) {
-            throw new DataAccessException("Не удалось сохранить пользователя (логин занят?)", e);
+            throw new DataAccessException(kz.ums.util.I18n.get("err.db.saveUser"), e);
         }
     }
 

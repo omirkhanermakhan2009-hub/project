@@ -49,14 +49,14 @@ public final class AccessPolicy {
     /** Проверка для сервисов: нет права — AccessDeniedException. Проверяет текущего пользователя. */
     public static void require(Permission permission) {
         if (!SessionContext.getInstance().isLoggedIn()) {
-            throw new AccessDeniedException("Нужно войти в систему");
+            throw new AccessDeniedException(kz.ums.util.I18n.get("err.access.login"));
         }
         require(SessionContext.getInstance().getRole(), permission);
     }
 
     public static void require(Role role, Permission permission) {
         if (!can(role, permission)) {
-            throw new AccessDeniedException("Недостаточно прав: " + permission);
+            throw new AccessDeniedException(kz.ums.util.I18n.format("err.access.denied", permission.name()));
         }
     }
 }

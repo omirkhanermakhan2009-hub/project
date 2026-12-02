@@ -81,7 +81,7 @@ public class GradeRepository extends AbstractJdbcRepository<Grade> {
                 throw e;
             }
         } catch (SQLException e) {
-            throw new DataAccessException("Ведомость не сохранена, изменения отменены", e);
+            throw new DataAccessException(kz.ums.util.I18n.get("err.gradebook.rollback"), e);
         }
     }
 

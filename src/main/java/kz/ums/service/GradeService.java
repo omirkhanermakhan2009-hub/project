@@ -11,6 +11,7 @@ import kz.ums.model.Role;
 import kz.ums.model.Semester;
 import kz.ums.model.User;
 import kz.ums.repository.GradeRepository;
+import kz.ums.util.I18n;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -117,9 +118,10 @@ public class GradeService implements GradeProvider {
     // ---------- вспомогательное ----------
 
     private static void validate(Grade g) throws InvalidGradeException {
-        check("РК1", g.getRk1());
-        check("РК2", g.getRk2());
-        check("Экзамен", g.getExam());
+        // названия полей берём с экрана ведомости, чтобы сообщение было на языке интерфейса
+        check(I18n.get("gradebook.col.rk1"), g.getRk1());
+        check(I18n.get("gradebook.col.rk2"), g.getRk2());
+        check(I18n.get("gradebook.col.exam"), g.getExam());
     }
 
     private static void check(String name, Integer value) throws InvalidGradeException {
@@ -130,7 +132,7 @@ public class GradeService implements GradeProvider {
 
     private static void requireStaff() {
         if (!AccessPolicy.can(Permission.EDIT_GRADES) && !AccessPolicy.can(Permission.VIEW_REPORTS)) {
-            throw new AccessDeniedException("Недостаточно прав: " + Permission.VIEW_REPORTS);
+            throw new AccessDeniedException(I18n.format("err.access.denied", Permission.VIEW_REPORTS.name()));
         }
     }
 
@@ -143,7 +145,7 @@ public class GradeService implements GradeProvider {
         boolean own = user != null && user.getRole() == Role.STUDENT && studentId != null
                 && studentId.equals(user.getPersonId()) && AccessPolicy.can(Permission.VIEW_OWN_GRADES);
         if (!own) {
-            throw new AccessDeniedException("Можно смотреть только свои оценки");
+            throw new AccessDeniedException(I18n.get("err.access.ownGrades"));
         }
     }
 

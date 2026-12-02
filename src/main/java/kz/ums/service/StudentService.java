@@ -12,6 +12,7 @@ import kz.ums.model.Student;
 import kz.ums.model.StudentStatus;
 import kz.ums.model.User;
 import kz.ums.repository.StudentRepository;
+import kz.ums.util.I18n;
 import kz.ums.util.Validators;
 
 import java.io.IOException;
@@ -77,7 +78,7 @@ public class StudentService implements StudentProvider {
     public void changeStatus(Long studentId, StudentStatus status, String reason) throws UmsException {
         AccessPolicy.require(Permission.EDIT_STUDENTS);
         Student student = students.findById(studentId)
-                .orElseThrow(() -> new ValidationException("Студент не найден"));
+                .orElseThrow(() -> new ValidationException(I18n.get("err.student.notFound")));
         student.setStatus(status);
         student.setStatusReason(Validators.isBlank(reason) ? null : reason.trim());
         validate(student);
@@ -88,7 +89,7 @@ public class StudentService implements StudentProvider {
     public void assignToGroup(Long studentId, Long groupId) {
         AccessPolicy.require(Permission.EDIT_STUDENTS);
         if (students.findById(studentId).isEmpty()) {
-            throw new IllegalArgumentException("Студент с id " + studentId + " не найден");
+            throw new IllegalArgumentException(I18n.format("err.student.notFoundId", String.valueOf(studentId)));
         }
         students.updateGroup(studentId, groupId);
     }
@@ -105,7 +106,7 @@ public class StudentService implements StudentProvider {
     @Override
     public Optional<Student> findById(Long id) {
         if (!AccessPolicy.can(Permission.VIEW_STUDENTS) && !isOwnRecord(id)) {
-            throw new AccessDeniedException("Недостаточно прав: " + Permission.VIEW_STUDENTS);
+            throw new AccessDeniedException(I18n.format("err.access.denied", Permission.VIEW_STUDENTS.name()));
         }
         return students.findById(id).map(this::attach);
     }
@@ -166,7 +167,7 @@ public class StudentService implements StudentProvider {
         try {
             lines = Files.readAllLines(file, StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new UmsException("Не удалось прочитать файл " + file, e);
+            throw new UmsException(I18n.format("err.file.read", String.valueOf(file)), e);
         }
 
         // Set для быстрой проверки «этот ИИН уже есть»: и в базе, и выше в этом же файле
@@ -192,7 +193,7 @@ public class StudentService implements StudentProvider {
                 knownIins.add(student.getIin());
                 imported++;
             } catch (UmsException | IllegalArgumentException | DateTimeParseException e) {
-                errors.add("Строка " + lineNumber + ": " + e.getMessage());
+                errors.add(I18n.format("err.csv.row", String.valueOf(lineNumber), e.getMessage()));
             }
         }
         return new ImportResult(imported, errors);
@@ -206,7 +207,7 @@ public class StudentService implements StudentProvider {
     private static Student parseRow(String line) {
         String[] c = line.split(";", -1);
         if (c.length < 4) {
-            throw new IllegalArgumentException("нужно минимум 4 колонки (фамилия;имя;отчество;ИИН), найдено " + c.length);
+            throw new IllegalArgumentException(I18n.format("err.csv.columns", String.valueOf(c.length)));
         }
         Long groupId = c.length > 7 && !c[7].isBlank() ? Long.valueOf(c[7].trim()) : null;
         Student s = new Student(c[0], c[1], c[2], c[3].trim(), groupId);
@@ -227,10 +228,10 @@ public class StudentService implements StudentProvider {
     private void validate(Student s) throws ValidationException {
         if (s.getBirthDate() != null
                 && Period.between(s.getBirthDate(), LocalDate.now()).getYears() < MIN_AGE) {
-            throw new ValidationException("Студенту должно быть не меньше " + MIN_AGE + " лет");
+            throw new ValidationException(I18n.format("err.student.age", String.valueOf(MIN_AGE)));
         }
         if (s.getStatus() == StudentStatus.EXPELLED && Validators.isBlank(s.getStatusReason())) {
-            throw new ValidationException("Для отчисления нужно указать причину");
+            throw new ValidationException(I18n.get("err.student.expelReason"));
         }
     }
 

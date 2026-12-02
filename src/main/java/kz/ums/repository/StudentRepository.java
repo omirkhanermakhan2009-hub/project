@@ -119,6 +119,6 @@ public class StudentRepository extends AbstractJdbcRepository<Student> {
         if (isUniqueViolation(e, "students.iin")) {
             return new DuplicateIinException(s.getIin());
         }
-        throw new DataAccessException("Не удалось сохранить студента", e);
+        throw new DataAccessException(kz.ums.util.I18n.get("err.db.saveStudent"), e);
     }
 }

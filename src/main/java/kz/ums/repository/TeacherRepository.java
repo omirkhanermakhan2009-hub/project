@@ -80,6 +80,6 @@ public class TeacherRepository extends AbstractJdbcRepository<Teacher> {
         if (isUniqueViolation(e, "teachers.iin")) {
             return new DuplicateIinException(t.getIin());
         }
-        throw new DataAccessException("Не удалось сохранить преподавателя", e);
+        throw new DataAccessException(kz.ums.util.I18n.get("err.db.saveTeacher"), e);
     }
 }

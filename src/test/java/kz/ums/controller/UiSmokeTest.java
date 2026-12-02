@@ -62,6 +62,7 @@ class UiSmokeTest {
     @AfterEach
     void tearDown() throws Exception {
         SessionContext.getInstance().clear();
+        I18n.setLanguage("ru");   // язык общий для всех тестов: возвращаем русский
         if (support != null) {
             support.close();
         }

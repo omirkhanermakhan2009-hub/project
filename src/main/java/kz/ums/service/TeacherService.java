@@ -6,6 +6,7 @@ import kz.ums.interfaces.TeacherProvider;
 import kz.ums.model.Permission;
 import kz.ums.model.Teacher;
 import kz.ums.repository.TeacherRepository;
+import kz.ums.util.I18n;
 import kz.ums.util.Validators;
 
 import java.util.List;
@@ -65,10 +66,10 @@ public class TeacherService implements TeacherProvider {
 
     private void validate(Teacher t) throws ValidationException {
         if (t.getIin() == null) {
-            throw new ValidationException("ИИН преподавателя обязателен");
+            throw new ValidationException(I18n.get("err.teacher.iin"));
         }
         if (Validators.isBlank(t.getDepartment())) {
-            throw new ValidationException("Нужно указать кафедру");
+            throw new ValidationException(I18n.get("err.teacher.department"));
         }
     }
 }

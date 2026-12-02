@@ -56,7 +56,7 @@ public abstract class AbstractJdbcRepository<T extends BaseEntity> implements Re
         try {
             execute("DELETE FROM " + tableName() + " WHERE id = ?", ps -> ps.setLong(1, id));
         } catch (SQLException e) {
-            throw new DataAccessException("Не удалось удалить запись из " + tableName(), e);
+            throw new DataAccessException(kz.ums.util.I18n.format("err.db.delete", tableName()), e);
         }
     }
 
@@ -71,7 +71,7 @@ public abstract class AbstractJdbcRepository<T extends BaseEntity> implements Re
                 return result;
             }
         } catch (SQLException e) {
-            throw new DataAccessException("Ошибка чтения из " + tableName(), e);
+            throw new DataAccessException(kz.ums.util.I18n.format("err.db.read", tableName()), e);
         }
     }
 

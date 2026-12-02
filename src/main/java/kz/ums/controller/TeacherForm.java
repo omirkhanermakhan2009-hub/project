@@ -140,7 +140,7 @@ final class TeacherForm {
             action.run();
         } catch (NumberFormatException e) {
             field.getStyleClass().add("invalid");
-            problems.add(I18n.get("form.weeklyHours") + ": " + e.getMessage());
+            problems.add(I18n.get("err.teacher.hoursNumber"));
         } catch (IllegalArgumentException e) {
             field.getStyleClass().add("invalid");
             problems.add(e.getMessage());

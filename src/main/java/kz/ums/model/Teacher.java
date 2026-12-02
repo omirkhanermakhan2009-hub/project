@@ -43,7 +43,7 @@ public class Teacher extends Person {
 
     public void setWeeklyHours(int weeklyHours) {
         if (weeklyHours < 0) {
-            throw new IllegalArgumentException("Нагрузка не может быть отрицательной");
+            throw new IllegalArgumentException(kz.ums.util.I18n.get("err.teacher.hours"));
         }
         this.weeklyHours = weeklyHours;
     }
