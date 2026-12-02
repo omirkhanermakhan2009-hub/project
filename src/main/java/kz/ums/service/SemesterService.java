@@ -2,6 +2,7 @@ package kz.ums.service;
 
 import kz.ums.exception.DuplicateCodeException;
 import kz.ums.exception.EntityInUseException;
+import kz.ums.interfaces.SemesterProvider;
 import kz.ums.model.Permission;
 import kz.ums.model.Semester;
 import kz.ums.repository.SemesterRepository;
@@ -9,8 +10,11 @@ import kz.ums.repository.SemesterRepository;
 import java.util.List;
 import java.util.Optional;
 
-/** Семестры. Правило: текущим может быть только один семестр. */
-public class SemesterService {
+/**
+ * Семестры. Правило: текущим может быть только один семестр.
+ * Реализует SemesterProvider — через него семестры берёт модуль оценок лидера.
+ */
+public class SemesterService implements SemesterProvider {
 
     private final SemesterRepository repository;
 
@@ -18,10 +22,12 @@ public class SemesterService {
         this.repository = repository;
     }
 
+    @Override
     public List<Semester> findAll() {
         return repository.findAll();
     }
 
+    @Override
     public Optional<Semester> findById(Long id) {
         return repository.findById(id);
     }

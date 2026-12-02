@@ -112,7 +112,8 @@ class LessonRepositoryTest {
         assertEquals(DayOfWeek.WEDNESDAY, lab.getTimeSlot().getDayOfWeek());
         assertEquals(WeekParity.ODD, lab.getWeekParity());
         assertEquals(group1.getId(), lab.getGroupId());
-        assertEquals("2026-2027", lab.getSemester().getAcademicYear());
+        assertEquals(semester.getAcademicYear(), lab.getSemester().getAcademicYear());
+        assertEquals(semester.getId(), lab.getSemester().getId());
     }
 
     @Test
