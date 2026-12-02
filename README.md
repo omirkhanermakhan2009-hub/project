@@ -44,6 +44,18 @@ mvn test         # тесты
 
 Разделы «Курсы», «Группы», «Аудитории», «Расписание», «Отчёты» — модуль второго участника, пока заглушки.
 
+## UML
+
+Исходники PlantUML и готовые картинки лежат в `docs/uml/`:
+
+- [Пакеты и слои](docs/uml/packages.png)
+- [Люди и вход — модель](docs/uml/people-model.png)
+- [Люди и вход — репозитории и сервисы](docs/uml/people-services.png)
+- [Оценки и GPA](docs/uml/grades.png)
+- [Экраны JavaFX](docs/uml/ui.png)
+
+Перерисовать: `java -jar plantuml.jar -charset UTF-8 -tpng docs/uml/*.puml` (Graphviz не нужен).
+
 ## Структура
 
 ```
