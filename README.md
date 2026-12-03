@@ -29,7 +29,7 @@ mvn javafx:run
 mvn test
 ```
 
-Всего **143 теста** в 21 тестовом классе (один из них — `ScreenshotsTest`, генератор скриншотов: он запускается только вручную). Тест экранов `UiSmokeTest` без монитора (например, на сервере CI) пропускается сам.
+Всего **163 теста** в 24 тестовых классах (один из них — `ScreenshotsTest`, генератор скриншотов: он запускается только вручную). Тест экранов `UiSmokeTest` без монитора (например, на сервере CI) пропускается сам.
 
 ## Демо-аккаунты
 
@@ -48,7 +48,7 @@ mvn test
 | № | Требование | Где в проекте | Кто |
 | --- | --- | --- | --- |
 | 1 | Язык Java | Java 21, Maven: [pom.xml](pom.xml) | оба |
-| 2 | Не меньше 10 классов | 97 классов в [src/main/java/kz/ums](src/main/java/kz/ums) | оба |
+| 2 | Не меньше 10 классов | 108 классов в [src/main/java/kz/ums](src/main/java/kz/ums) | оба |
 | 3 | Encapsulation | Приватные поля и сеттеры с проверкой: [Person.setIin](src/main/java/kz/ums/model/Person.java#L76), [Room](src/main/java/kz/ums/model/Room.java), [TimeSlot](src/main/java/kz/ums/model/TimeSlot.java); приватный конструктор [DatabaseManager](src/main/java/kz/ums/database/DatabaseManager.java#L30) | оба |
 | 4 | Inheritance | Л: [BaseEntity](src/main/java/kz/ums/model/BaseEntity.java) → [Person](src/main/java/kz/ums/model/Person.java) → [Student](src/main/java/kz/ums/model/Student.java), [Teacher](src/main/java/kz/ums/model/Teacher.java), [Administrator](src/main/java/kz/ums/model/Administrator.java). Д: [Lesson](src/main/java/kz/ums/model/Lesson.java) → [LectureLesson](src/main/java/kz/ums/model/LectureLesson.java), [PracticeLesson](src/main/java/kz/ums/model/PracticeLesson.java), [LabLesson](src/main/java/kz/ums/model/LabLesson.java); [Report](src/main/java/kz/ums/report/Report.java) → пять отчётов в [report](src/main/java/kz/ums/report). Репозитории: [AbstractJdbcRepository](src/main/java/kz/ums/repository/AbstractJdbcRepository.java) → все `*Repository` | оба |
 | 5 | Polymorphism | Л: `describe()` и `getRole()` у разных людей в одном цикле [PersonModelTest:55](src/test/java/kz/ums/model/PersonModelTest.java#L55). Д: `isRoomSuitable()` у трёх типов занятий [Lesson:61](src/main/java/kz/ums/model/Lesson.java#L61); пять отчётов в одном цикле `for (Report report : reports)` [ReportsTest:288](src/test/java/kz/ums/report/ReportsTest.java#L288) | оба |
@@ -61,7 +61,7 @@ mvn test
 | 12 | CRUD | Л: студенты [StudentService](src/main/java/kz/ums/service/StudentService.java), преподаватели [TeacherService](src/main/java/kz/ums/service/TeacherService.java), оценки [GradeService](src/main/java/kz/ums/service/GradeService.java). Д: курсы [CourseService](src/main/java/kz/ums/service/CourseService.java), группы [GroupService](src/main/java/kz/ums/service/GroupService.java), аудитории [RoomService](src/main/java/kz/ums/service/RoomService.java), занятия [ScheduleService](src/main/java/kz/ums/service/ScheduleService.java) | оба |
 | 13 | Авторизация, не меньше 2 ролей | 3 роли: ADMIN, TEACHER, STUDENT. Вход и блокировка после 5 попыток [AuthService](src/main/java/kz/ums/service/AuthService.java), права ролей [AccessPolicy](src/main/java/kz/ums/service/AccessPolicy.java), хэш PBKDF2 [Pbkdf2PasswordHasher](src/main/java/kz/ums/util/Pbkdf2PasswordHasher.java), меню по роли [ShellController](src/main/java/kz/ums/controller/ShellController.java) | Л |
 | 14 | Поиск и сортировка | Л: студенты по ФИО и ИИН [StudentRepository.search](src/main/java/kz/ums/repository/StudentRepository.java), сортировка по фамилии, ИИН, группе, GPA [StudentService.sortBy](src/main/java/kz/ums/service/StudentService.java#L136). Д: курсы [CourseService.search](src/main/java/kz/ums/service/CourseService.java#L104) и [sort](src/main/java/kz/ums/service/CourseService.java#L122), группы [GroupService.search](src/main/java/kz/ums/service/GroupService.java#L76), занятия [ScheduleService.search](src/main/java/kz/ums/service/ScheduleService.java#L152) и [sort](src/main/java/kz/ums/service/ScheduleService.java#L166), аудитории [RoomService.filter](src/main/java/kz/ums/service/RoomService.java#L62) | оба |
-| 15 | Не меньше 5 JUnit-тестов | 143 теста в [src/test/java](src/test/java): у лидера 70, у второго участника 73 | оба |
+| 15 | Не меньше 5 JUnit-тестов | 163 теста в [src/test/java](src/test/java): у лидера 72, у второго участника 91 | оба |
 | 16 | UML Class Diagram | [docs/uml](docs/uml): пакеты, люди и вход, оценки, экраны (PNG и исходники PlantUML) | Л, Д |
 | 17 | Git/GitHub | Ветки `feature/…` на каждую задачу, pull request [#1](https://github.com/omirkhanermakhan2009-hub/project/pull/1) и [#2](https://github.com/omirkhanermakhan2009-hub/project/pull/2), коммиты каждого участника со своего аккаунта; история: `git log --oneline --graph` | оба |
 | 18 | Архитектура (слои) | Пакеты `model`, `view`, `controller`, `service`, `repository`, `database`, `exception`, `interfaces`, `util`. SQL только в `repository`, контроллеры вызывают только `service`. Схема слоёв: [packages.png](docs/uml/packages.png) | оба |
