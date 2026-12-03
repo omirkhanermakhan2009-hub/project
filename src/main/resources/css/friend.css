@@ -1,0 +1,29 @@
+/* Стили экранов второго участника (расписание, отчёты). Общие цвета и кнопки — в app.css лидера. */
+
+/* ---------- сетка расписания ---------- */
+.schedule-scroll { -fx-background-color: transparent; -fx-background: #f4f6fa; }
+.schedule-grid { -fx-padding: 2; }
+.grid-header {
+    -fx-alignment: CENTER; -fx-font-weight: bold; -fx-text-fill: #344054;
+    -fx-background-color: #eaf1ff; -fx-background-radius: 8; -fx-padding: 6;
+}
+.grid-pair { -fx-text-fill: #667085; -fx-font-size: 12px; -fx-padding: 4 6 4 2; }
+.grid-cell {
+    -fx-background-color: white; -fx-background-radius: 8; -fx-padding: 4;
+    -fx-border-color: #e4e7ec; -fx-border-radius: 8;
+}
+.grid-cell.cell-conflict { -fx-border-color: #d92d20; -fx-border-width: 2; -fx-background-color: #fff5f4; }
+
+/* ---------- карточка занятия: цвет и подпись ЛЕК / ПР / ЛАБ ---------- */
+.lesson-card { -fx-background-radius: 6; -fx-padding: 4 6 4 6; -fx-cursor: hand; -fx-border-width: 0 0 0 4; }
+.lesson-card .label { -fx-font-size: 12px; -fx-text-fill: #1d2939; }
+.lesson-card .lesson-head { -fx-font-weight: bold; }
+.lesson-card .lesson-parity { -fx-font-size: 11px; -fx-text-fill: #667085; -fx-font-style: italic; }
+.lesson-card.selected { -fx-effect: dropshadow(gaussian, rgba(47,111,237,0.6), 8, 0.4, 0, 0); }
+
+.lesson-lecture { -fx-background-color: #e8f0fe; -fx-border-color: #2f6fed; }
+.lesson-practice { -fx-background-color: #e7f6ec; -fx-border-color: #12803c; }
+.lesson-lab { -fx-background-color: #fff4e5; -fx-border-color: #d97706; }
+
+/* легенда под сеткой — те же цвета, что и у карточек */
+.legend { -fx-background-radius: 6; -fx-padding: 3 10 3 10; -fx-border-width: 0 0 0 4; -fx-font-size: 12px; }
