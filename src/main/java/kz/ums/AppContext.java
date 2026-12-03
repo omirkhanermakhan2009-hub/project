@@ -1,6 +1,7 @@
 package kz.ums;
 
 import kz.ums.database.DatabaseManager;
+import kz.ums.repository.CourseAssignmentRepository;
 import kz.ums.repository.CourseRepository;
 import kz.ums.repository.GradeRepository;
 import kz.ums.repository.GradeScaleRepository;
@@ -15,6 +16,7 @@ import kz.ums.repository.UserRepository;
 import kz.ums.service.AuthService;
 import kz.ums.service.ConflictChecker;
 import kz.ums.service.CourseService;
+import kz.ums.service.ReportService;
 import kz.ums.service.ScheduleService;
 import kz.ums.service.GroupService;
 import kz.ums.service.RoomService;
@@ -49,6 +51,7 @@ public final class AppContext {
     public final RoomService rooms;
     public final TimeSlotRepository timeSlots;
     public final ScheduleService schedule;
+    public final ReportService reports;
 
     private AppContext(DatabaseManager db, PasswordHasher hasher) {
         this.db = db;
@@ -66,6 +69,8 @@ public final class AppContext {
         this.students = new StudentService(new StudentRepository(db), grades);
         this.timeSlots = new TimeSlotRepository(db);
         this.schedule = new ScheduleService(new LessonRepository(db), new ConflictChecker(students), students);
+        this.reports = new ReportService(grades, grades::evaluate, students, teachers, courses, groups, semesters,
+                new CourseAssignmentRepository(db));
         this.auth = new AuthService(new UserRepository(db, hasher), hasher);
     }
 
