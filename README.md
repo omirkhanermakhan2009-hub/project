@@ -29,7 +29,7 @@ mvn javafx:run
 mvn test
 ```
 
-Всего **130 тестов** в 21 тестовом классе. Тест экранов `UiSmokeTest` без монитора (например, на сервере CI) пропускается сам.
+Всего **143 теста** в 21 тестовом классе (один из них — `ScreenshotsTest`, генератор скриншотов: он запускается только вручную). Тест экранов `UiSmokeTest` без монитора (например, на сервере CI) пропускается сам.
 
 ## Демо-аккаунты
 
@@ -61,7 +61,7 @@ mvn test
 | 12 | CRUD | Л: студенты [StudentService](src/main/java/kz/ums/service/StudentService.java), преподаватели [TeacherService](src/main/java/kz/ums/service/TeacherService.java), оценки [GradeService](src/main/java/kz/ums/service/GradeService.java). Д: курсы [CourseService](src/main/java/kz/ums/service/CourseService.java), группы [GroupService](src/main/java/kz/ums/service/GroupService.java), аудитории [RoomService](src/main/java/kz/ums/service/RoomService.java), занятия [ScheduleService](src/main/java/kz/ums/service/ScheduleService.java) | оба |
 | 13 | Авторизация, не меньше 2 ролей | 3 роли: ADMIN, TEACHER, STUDENT. Вход и блокировка после 5 попыток [AuthService](src/main/java/kz/ums/service/AuthService.java), права ролей [AccessPolicy](src/main/java/kz/ums/service/AccessPolicy.java), хэш PBKDF2 [Pbkdf2PasswordHasher](src/main/java/kz/ums/util/Pbkdf2PasswordHasher.java), меню по роли [ShellController](src/main/java/kz/ums/controller/ShellController.java) | Л |
 | 14 | Поиск и сортировка | Л: студенты по ФИО и ИИН [StudentRepository.search](src/main/java/kz/ums/repository/StudentRepository.java), сортировка по фамилии, ИИН, группе, GPA [StudentService.sortBy](src/main/java/kz/ums/service/StudentService.java#L136). Д: курсы [CourseService.search](src/main/java/kz/ums/service/CourseService.java#L104) и [sort](src/main/java/kz/ums/service/CourseService.java#L122), группы [GroupService.search](src/main/java/kz/ums/service/GroupService.java#L76), занятия [ScheduleService.search](src/main/java/kz/ums/service/ScheduleService.java#L152) и [sort](src/main/java/kz/ums/service/ScheduleService.java#L166), аудитории [RoomService.filter](src/main/java/kz/ums/service/RoomService.java#L62) | оба |
-| 15 | Не меньше 5 JUnit-тестов | 130 тестов в [src/test/java](src/test/java): у лидера 77, у второго участника 53 | оба |
+| 15 | Не меньше 5 JUnit-тестов | 143 теста в [src/test/java](src/test/java): у лидера 70, у второго участника 73 | оба |
 | 16 | UML Class Diagram | [docs/uml](docs/uml): пакеты, люди и вход, оценки, экраны (PNG и исходники PlantUML) | Л, Д |
 | 17 | Git/GitHub | Ветки `feature/…` на каждую задачу, pull request [#1](https://github.com/omirkhanermakhan2009-hub/project/pull/1) и [#2](https://github.com/omirkhanermakhan2009-hub/project/pull/2), коммиты каждого участника со своего аккаунта; история: `git log --oneline --graph` | оба |
 | 18 | Архитектура (слои) | Пакеты `model`, `view`, `controller`, `service`, `repository`, `database`, `exception`, `interfaces`, `util`. SQL только в `repository`, контроллеры вызывают только `service`. Схема слоёв: [packages.png](docs/uml/packages.png) | оба |
