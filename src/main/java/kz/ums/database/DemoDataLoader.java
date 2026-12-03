@@ -15,6 +15,7 @@ import kz.ums.util.PasswordHasher;
 import kz.ums.util.Pbkdf2PasswordHasher;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -82,6 +83,9 @@ public class DemoDataLoader {
         }
         addTeacherIfMissing("Сатыбалдиев", "Аскар", "Нурланович", "780312300021", "Информатика", "доцент", 18);
         addTeacherIfMissing("Нурпеисова", "Гульнара", "Ахметовна", "820605400022", "Математика", "профессор", 12);
+        if (referenceReady) {
+            addCourseAssignments();
+        }
 
         Long groupId = referenceReady ? 1L : null;
         if (users.findByLogin("student1").isEmpty()) {
@@ -116,6 +120,41 @@ public class DemoDataLoader {
             return true;
         } catch (DataAccessException | SQLException e) {
             return false;
+        }
+    }
+
+    /**
+     * Нагрузка преподавателей в текущем семестре (id 3) — нужна для отчёта о нагрузке.
+     * Курсы, группы и семестр имеют фиксированные id из REFERENCE_ROWS, а id преподавателей выдаёт база
+     * по порядку вставки, поэтому их находим по ИИН, а не вписываем числом.
+     * Строки: {id, курс, группа, ИИН преподавателя, лекции, практики, лабораторные}.
+     */
+    private void addCourseAssignments() {
+        Object[][] rows = {
+                {1L, 1L, 1L, "780312300021", 1, 1, 1},   // CS101, ИС-24 — Сатыбалдиев (Информатика)
+                {2L, 2L, 1L, "820605400022", 1, 1, 0},   // MA101, ИС-24 — Нурпеисова (Математика)
+                {3L, 3L, 2L, "900101000011", 0, 2, 0}    // EN101, ВТ-24 — teacher1 (демо)
+        };
+        String sql = "INSERT OR IGNORE INTO course_assignments (id, course_id, group_id, teacher_id, semester_id, "
+                + "lecture_pairs, practice_pairs, lab_pairs) VALUES (?, ?, ?, ?, 3, ?, ?, ?)";
+        try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            for (Object[] r : rows) {
+                Long teacherId = teachers.findByIin((String) r[3]).map(Teacher::getId).orElse(null);
+                if (teacherId == null) {
+                    continue;   // преподавателя удалили — эту нагрузку не создаём
+                }
+                ps.setLong(1, (Long) r[0]);
+                ps.setLong(2, (Long) r[1]);
+                ps.setLong(3, (Long) r[2]);
+                ps.setLong(4, teacherId);
+                ps.setInt(5, (Integer) r[4]);
+                ps.setInt(6, (Integer) r[5]);
+                ps.setInt(7, (Integer) r[6]);
+                ps.executeUpdate();
+            }
+        } catch (SQLException e) {
+            // в базе другие курсы или семестры (не демо): нагрузку не создаём, программа работает дальше
+            System.err.println("Демо-нагрузка не создана: " + e.getMessage());
         }
     }
 
