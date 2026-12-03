@@ -62,11 +62,11 @@ mvn test
 | 13 | Авторизация, не меньше 2 ролей | 3 роли: ADMIN, TEACHER, STUDENT. Вход и блокировка после 5 попыток [AuthService](src/main/java/kz/ums/service/AuthService.java), права ролей [AccessPolicy](src/main/java/kz/ums/service/AccessPolicy.java), хэш PBKDF2 [Pbkdf2PasswordHasher](src/main/java/kz/ums/util/Pbkdf2PasswordHasher.java), меню по роли [ShellController](src/main/java/kz/ums/controller/ShellController.java) | Л |
 | 14 | Поиск и сортировка | Л: студенты по ФИО и ИИН [StudentRepository.search](src/main/java/kz/ums/repository/StudentRepository.java), сортировка по фамилии, ИИН, группе, GPA [StudentService.sortBy](src/main/java/kz/ums/service/StudentService.java#L136). Д: курсы [CourseService.search](src/main/java/kz/ums/service/CourseService.java#L104) и [sort](src/main/java/kz/ums/service/CourseService.java#L122), группы [GroupService.search](src/main/java/kz/ums/service/GroupService.java#L76), занятия [ScheduleService.search](src/main/java/kz/ums/service/ScheduleService.java#L152) и [sort](src/main/java/kz/ums/service/ScheduleService.java#L166), аудитории [RoomService.filter](src/main/java/kz/ums/service/RoomService.java#L62) | оба |
 | 15 | Не меньше 5 JUnit-тестов | 163 теста в [src/test/java](src/test/java): у лидера 72, у второго участника 91 | оба |
-| 16 | UML Class Diagram | [docs/uml](docs/uml): пакеты, люди и вход, оценки, экраны (PNG и исходники PlantUML) | Л, Д |
+| 16 | UML Class Diagram | [docs/uml](docs/uml): пакеты, люди и вход, оценки, экраны лидера; справочники, расписание, отчёты, экраны второго участника (PNG и исходники PlantUML) | Л, Д |
 | 17 | Git/GitHub | Ветки `feature/…` на каждую задачу, pull request [#1](https://github.com/omirkhanermakhan2009-hub/project/pull/1) и [#2](https://github.com/omirkhanermakhan2009-hub/project/pull/2), коммиты каждого участника со своего аккаунта; история: `git log --oneline --graph` | оба |
 | 18 | Архитектура (слои) | Пакеты `model`, `view`, `controller`, `service`, `repository`, `database`, `exception`, `interfaces`, `util`. SQL только в `repository`, контроллеры вызывают только `service`. Схема слоёв: [packages.png](docs/uml/packages.png) | оба |
 
-Подробная карта OOP с фразами для защиты: [docs/oop-map.md](docs/oop-map.md).
+Подробная карта OOP с фразами для защиты: [docs/oop-map.md](docs/oop-map.md) (лидер), [docs/friend/oop-map.md](docs/friend/oop-map.md) (второй участник).
 
 ## Экраны
 
@@ -105,6 +105,10 @@ mvn test
 - [Люди и вход — репозитории и сервисы](docs/uml/people-services.png)
 - [Оценки и GPA](docs/uml/grades.png)
 - [Экраны JavaFX](docs/uml/ui.png)
+- [Справочники — курсы, группы, аудитории, семестры](docs/uml/reference-model.png)
+- [Расписание — занятия и конфликты](docs/uml/schedule.png)
+- [Отчёты](docs/uml/reports.png)
+- [Экраны JavaFX второго участника](docs/uml/friend-ui.png)
 
 Перерисовать: `java -jar plantuml.jar -charset UTF-8 -tpng docs/uml/*.puml` (Graphviz не нужен).
 

@@ -1,0 +1,152 @@
+@startuml reference-model
+!pragma layout smetana
+' Модуль второго участника «Справочники»: модель, репозитории, сервисы.
+title Справочники — курсы, группы, аудитории, семестры, сетка пар
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+abstract class BaseEntity <<лидер>> {
+  - id : Long
+  + getId() : Long
+}
+
+class Course {
+  + {static} MIN_CREDITS : int = 1
+  + {static} MAX_CREDITS : int = 10
+  - code : String
+  - nameKk : String
+  - nameRu : String
+  - credits : int
+  - lectureHours : int
+  - practiceHours : int
+  - labHours : int
+  - department : String
+  + setCode(code : String)
+  + setCredits(credits : int)
+  + getTotalHours() : int
+}
+
+class StudentGroup {
+  + {static} MIN_ADMISSION_YEAR : int = 2000
+  - code : String
+  - specialty : String
+  - admissionYear : int
+  - curatorId : Long
+  + setCode(code : String)
+  + setAdmissionYear(year : int)
+}
+
+class Room {
+  - number : String
+  - building : String
+  - capacity : int
+  - type : RoomType
+  - equipment : String
+  + setCapacity(capacity : int)
+  + fits(groupSize : int) : boolean
+  + toString() : String
+}
+
+class Semester {
+  - academicYear : String
+  - number : int
+  - startDate : LocalDate
+  - endDate : LocalDate
+  - current : boolean
+  + setPeriod(start : LocalDate, end : LocalDate)
+  + contains(date : LocalDate) : boolean
+}
+
+class TimeSlot {
+  + {static} FIRST_PAIR : int = 1
+  + {static} LAST_PAIR : int = 6
+  - dayOfWeek : DayOfWeek
+  - pairNumber : int
+  - start : LocalTime
+  - end : LocalTime
+  + sameSlot(other : TimeSlot) : boolean
+}
+
+class CourseAssignment {
+  - teacherId : Long
+  - lecturePairs : int
+  - practicePairs : int
+  - labPairs : int
+  + setPairs(lecture : int, practice : int, lab : int)
+}
+
+enum RoomType {
+  LECTURE
+  COMPUTER
+  LAB
+}
+
+abstract class AbstractJdbcRepository<T> <<лидер>>
+
+abstract class AbstractReferenceRepository<T> {
+  + {abstract} countReferences(id : Long) : int
+  # countWithId(sql : String, id : Long) : int
+}
+
+class CourseRepository
+class GroupRepository
+class RoomRepository
+class SemesterRepository
+
+interface CourseProvider
+interface GroupProvider
+interface SemesterProvider
+
+class CourseService {
+  + create(c : Course) : Course
+  + delete(id : Long)
+  + search(query : String) : List<Course>
+  + {static} sort(list, field : SortField, asc : boolean) : List<Course>
+  + importLines(lines : List<String>) : List<String>
+}
+
+class GroupService {
+  + create(g : StudentGroup) : StudentGroup
+  + delete(id : Long)
+  + search(query : String) : List<StudentGroup>
+}
+
+class RoomService {
+  + create(r : Room) : Room
+  + search(query : String, type : RoomType, minCapacity : int) : List<Room>
+  + {static} sort(list, field : SortField, asc : boolean) : List<Room>
+}
+
+class SemesterService {
+  + findCurrent() : Optional<Semester>
+  + makeCurrent(id : Long)
+}
+
+BaseEntity <|-- Course
+BaseEntity <|-- StudentGroup
+BaseEntity <|-- Room
+BaseEntity <|-- Semester
+BaseEntity <|-- TimeSlot
+BaseEntity <|-- CourseAssignment
+
+Room --> "1" RoomType
+CourseAssignment --> "1" Course
+CourseAssignment --> "1" StudentGroup
+CourseAssignment --> "1" Semester
+
+AbstractJdbcRepository <|-- AbstractReferenceRepository
+AbstractReferenceRepository <|-- CourseRepository
+AbstractReferenceRepository <|-- GroupRepository
+AbstractReferenceRepository <|-- RoomRepository
+AbstractReferenceRepository <|-- SemesterRepository
+
+CourseProvider <|.. CourseService
+GroupProvider <|.. GroupService
+SemesterProvider <|.. SemesterService
+
+CourseService --> CourseRepository
+GroupService --> GroupRepository
+RoomService --> RoomRepository
+SemesterService --> SemesterRepository
+@enduml

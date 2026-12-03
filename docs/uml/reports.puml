@@ -1,0 +1,106 @@
+@startuml reports
+!pragma layout smetana
+' Модуль второго участника «Отчёты»: шаблонный метод и экспорт.
+title Отчёты — Report, пять отчётов, ReportService
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+interface Exportable {
+  + exportCsv(file : Path)
+  + exportTxt(file : Path)
+}
+
+abstract class Report {
+  + {static} NO_VALUE : String = "—"
+  + {static} PASS_TOTAL : BigDecimal = 50
+  - title : String
+  - generatedAt : LocalDateTime
+  - result : ReportResult
+  + {abstract} headers() : List<String>
+  # {abstract} rows() : List<List<String>>
+  # footer() : List<String>
+  + chartData() : Map<String, Number>
+  + generate() : ReportResult
+  + getResult() : ReportResult
+  + exportCsv(file : Path)
+  + exportTxt(file : Path)
+}
+note right of Report : generate() — final, шаблонный метод:\nrows() → headers() → footer()
+
+class ReportResult <<record>> {
+  title : String
+  generatedAt : LocalDateTime
+  headers : List<String>
+  rows : List<List<String>>
+  footer : List<String>
+  + isEmpty() : boolean
+}
+
+class GroupGradeSheetReport {
+  + headers() : List<String>
+  # rows() : List<List<String>>
+}
+
+class GpaRatingReport {
+  + headers() : List<String>
+  # rows() : List<List<String>>
+  + chartData() : Map<String, Number>
+}
+
+class RiskGroupReport {
+  + {static} DEFAULT_GPA_THRESHOLD : BigDecimal = 2.00
+  - threshold : BigDecimal
+  + headers() : List<String>
+  # rows() : List<List<String>>
+}
+
+class CourseStatsReport {
+  + headers() : List<String>
+  # rows() : List<List<String>>
+  + getAverage() : BigDecimal
+  + getPassPercent() : BigDecimal
+  + getLetterDistribution() : Map<String, Integer>
+  + chartData() : Map<String, Number>
+}
+
+class TeacherLoadReport {
+  + {static} HOURS_PER_PAIR : int = 2
+  + headers() : List<String>
+  # rows() : List<List<String>>
+  # footer() : List<String>
+}
+
+class ReportService {
+  + groupGradeSheet(groupId, courseId, semesterId) : GroupGradeSheetReport
+  + courseStats(courseId, semesterId) : CourseStatsReport
+  + gpaRating(groupId) : GpaRatingReport
+  + riskGroup(groupId, threshold : BigDecimal) : RiskGroupReport
+  + teacherLoad(teacherId, semesterId) : TeacherLoadReport
+  + semesterPack(...) : List<Report>
+  + {static} sort(r : ReportResult, column : int, asc : boolean) : ReportResult
+  + {static} compareCells(a : String, b : String) : int
+}
+
+interface GradeProvider <<лидер>>
+interface StudentProvider <<лидер>>
+class CourseAssignmentRepository
+class ReportExportException {
+  - file : Path
+  + getFile() : Path
+}
+
+Exportable <|.. Report
+Report <|-- GroupGradeSheetReport
+Report <|-- GpaRatingReport
+Report <|-- RiskGroupReport
+Report <|-- CourseStatsReport
+Report <|-- TeacherLoadReport
+Report --> "0..1" ReportResult : последний результат
+Report ..> ReportExportException : бросает
+
+ReportService ..> Report : создаёт
+ReportService --> GradeProvider
+ReportService --> StudentProvider
+ReportService --> CourseAssignmentRepository : нагрузка и права преподавателя
+@enduml
