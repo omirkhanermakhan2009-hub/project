@@ -6,6 +6,7 @@ import kz.ums.model.Permission;
 import kz.ums.model.Role;
 import kz.ums.model.User;
 import kz.ums.repository.UserRepository;
+import kz.ums.util.I18n;
 import kz.ums.util.PasswordHasher;
 import kz.ums.util.Pbkdf2PasswordHasher;
 
@@ -23,9 +24,12 @@ public class AuthService {
     static final Duration LOCK_TIME = Duration.ofMinutes(5);
     static final int MIN_PASSWORD_LENGTH = 8;
 
-    /** Одно и то же сообщение для «нет такого логина» и «неверный пароль»: по ответу нельзя узнать, какие логины есть. */
-    static final String BAD_CREDENTIALS = "Неверный логин или пароль";
-    static final String LOCKED = "Слишком много неудачных попыток. Повторите вход через 5 минут";
+    /**
+     * Ключи сообщений (тексты на ru и kk лежат в i18n/messages_*.properties).
+     * Одно и то же сообщение для «нет такого логина» и «неверный пароль»: по ответу нельзя узнать, какие логины есть.
+     */
+    static final String BAD_CREDENTIALS = "err.auth.bad";
+    static final String LOCKED = "err.auth.locked";
 
     private final UserRepository users;
     private final PasswordHasher hasher;
@@ -54,7 +58,7 @@ public class AuthService {
         Instant until = lockedUntil.get(key);
         if (until != null) {
             if (now.isBefore(until)) {
-                throw new AuthenticationException(LOCKED);
+                throw new AuthenticationException(I18n.get(LOCKED));
             }
             lockedUntil.remove(key);   // срок блокировки прошёл
             failures.remove(key);
@@ -74,7 +78,7 @@ public class AuthService {
             if (count >= MAX_FAILURES) {
                 lockedUntil.put(key, now.plus(LOCK_TIME));
             }
-            throw new AuthenticationException(BAD_CREDENTIALS);
+            throw new AuthenticationException(I18n.get(BAD_CREDENTIALS));
         }
 
         failures.remove(key);
@@ -90,13 +94,13 @@ public class AuthService {
     public User registerUser(String login, String password, Role role, Long personId) throws UmsException {
         AccessPolicy.require(Permission.MANAGE_USERS);
         if (login == null || login.isBlank()) {
-            throw new UmsException("Логин не может быть пустым");
+            throw new UmsException(I18n.get("err.user.login"));
         }
         if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
-            throw new UmsException("Пароль должен быть не короче " + MIN_PASSWORD_LENGTH + " символов");
+            throw new UmsException(I18n.format("err.auth.passwordShort", String.valueOf(MIN_PASSWORD_LENGTH)));
         }
         if (users.findByLogin(login.trim()).isPresent()) {
-            throw new UmsException("Логин «" + login.trim() + "» уже занят");
+            throw new UmsException(I18n.format("err.auth.loginTaken", login.trim()));
         }
         String stored = hasher.hash(password);
         User user = new User(login, stored, Pbkdf2PasswordHasher.saltOf(stored), role, personId, hasher);

@@ -15,10 +15,10 @@ public class User extends BaseEntity implements Authenticatable {
 
     public User(String login, String passwordHash, String salt, Role role, Long personId, PasswordHasher hasher) {
         if (login == null || login.isBlank()) {
-            throw new IllegalArgumentException("Логин не может быть пустым");
+            throw new IllegalArgumentException(kz.ums.util.I18n.get("err.user.login"));
         }
         if (role == null) {
-            throw new IllegalArgumentException("Роль не может быть пустой");
+            throw new IllegalArgumentException(kz.ums.util.I18n.get("err.user.role"));
         }
         this.login = login.trim();
         this.passwordHash = passwordHash;

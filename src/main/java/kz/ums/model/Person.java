@@ -1,5 +1,6 @@
 package kz.ums.model;
 
+import kz.ums.util.I18n;
 import kz.ums.util.Validators;
 
 import java.time.LocalDate;
@@ -50,7 +51,7 @@ public abstract class Person extends BaseEntity {
 
     public void setLastName(String lastName) {
         if (Validators.isBlank(lastName)) {
-            throw new IllegalArgumentException("Фамилия не может быть пустой");
+            throw new IllegalArgumentException(I18n.get("err.person.lastName"));
         }
         this.lastName = lastName.trim();
     }
@@ -59,7 +60,7 @@ public abstract class Person extends BaseEntity {
 
     public void setFirstName(String firstName) {
         if (Validators.isBlank(firstName)) {
-            throw new IllegalArgumentException("Имя не может быть пустым");
+            throw new IllegalArgumentException(I18n.get("err.person.firstName"));
         }
         this.firstName = firstName.trim();
     }
@@ -75,7 +76,7 @@ public abstract class Person extends BaseEntity {
 
     public void setIin(String iin) {
         if (!Validators.isValidIin(iin)) {
-            throw new IllegalArgumentException("ИИН должен состоять ровно из 12 цифр");
+            throw new IllegalArgumentException(I18n.get("err.person.iin"));
         }
         this.iin = iin;
     }
@@ -84,7 +85,7 @@ public abstract class Person extends BaseEntity {
 
     public void setBirthDate(LocalDate birthDate) {
         if (birthDate != null && birthDate.isAfter(LocalDate.now())) {
-            throw new IllegalArgumentException("Дата рождения не может быть в будущем");
+            throw new IllegalArgumentException(I18n.get("err.person.birthDate"));
         }
         this.birthDate = birthDate;
     }
@@ -93,7 +94,7 @@ public abstract class Person extends BaseEntity {
 
     public void setEmail(String email) {
         if (!Validators.isBlank(email) && !Validators.isValidEmail(email)) {
-            throw new IllegalArgumentException("Неверный формат e-mail");
+            throw new IllegalArgumentException(I18n.get("err.person.email"));
         }
         this.email = Validators.isBlank(email) ? null : email.trim();
     }

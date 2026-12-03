@@ -95,7 +95,7 @@ class AuthServiceTest {
         // даже правильный пароль не пускает, пока блокировка действует
         AuthenticationException locked = assertThrows(AuthenticationException.class,
                 () -> auth.login("admin", "admin12345"));
-        assertEquals(AuthService.LOCKED, locked.getMessage());
+        assertEquals(kz.ums.util.I18n.get(AuthService.LOCKED), locked.getMessage());
 
         clock.advance(Duration.ofMinutes(5).plusSeconds(1));
         assertEquals(Role.ADMIN, auth.login("admin", "admin12345").getRole());

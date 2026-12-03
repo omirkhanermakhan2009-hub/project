@@ -55,7 +55,7 @@ public class Student extends Person implements Gradable {
 
     public void setStatus(StudentStatus status) {
         if (status == null) {
-            throw new IllegalArgumentException("Статус не может быть пустым");
+            throw new IllegalArgumentException(kz.ums.util.I18n.get("err.student.status"));
         }
         this.status = status;
     }
