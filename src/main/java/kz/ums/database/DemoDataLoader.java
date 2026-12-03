@@ -78,6 +78,7 @@ public class DemoDataLoader {
             Teacher t = new Teacher("Демо", "Преподаватель", null, "Информатика");
             t.setIin("900101000011");
             t.setPosition("старший преподаватель");
+            t.setWeeklyHours(18);   // ставка нужна отчёту о нагрузке, иначе там «ставка не указана»
             teachers.save(t);
             addUser("teacher1", "teacher12345", Role.TEACHER, t.getId());
         }
@@ -124,32 +125,35 @@ public class DemoDataLoader {
     }
 
     /**
-     * Нагрузка преподавателей в текущем семестре (id 3) — нужна для отчёта о нагрузке.
-     * Курсы, группы и семестр имеют фиксированные id из REFERENCE_ROWS, а id преподавателей выдаёт база
-     * по порядку вставки, поэтому их находим по ИИН, а не вписываем числом.
-     * Строки: {id, курс, группа, ИИН преподавателя, лекции, практики, лабораторные}.
+     * Нагрузка преподавателей в текущем семестре (2026-2027 / 1) — нужна для отчёта о нагрузке.
+     * Преподавателя находим по ИИН, курс и группу — по коду, семестр — по году и номеру.
+     * Строки: {код курса, код группы, ИИН преподавателя, лекции, практики, лабораторные}.
      */
     private void addCourseAssignments() {
         Object[][] rows = {
-                {1L, 1L, 1L, "780312300021", 1, 1, 1},   // CS101, ИС-24 — Сатыбалдиев (Информатика)
-                {2L, 2L, 1L, "820605400022", 1, 1, 0},   // MA101, ИС-24 — Нурпеисова (Математика)
-                {3L, 3L, 2L, "900101000011", 0, 2, 0}    // EN101, ВТ-24 — teacher1 (демо)
+                {"CS101", "ИС-24", "780312300021", 1, 1, 1},   // Сатыбалдиев (Информатика)
+                {"MA101", "ИС-24", "820605400022", 1, 1, 0},   // Нурпеисова (Математика)
+                {"EN101", "ВТ-24", "900101000011", 0, 2, 0}    // teacher1 (демо)
         };
-        String sql = "INSERT OR IGNORE INTO course_assignments (id, course_id, group_id, teacher_id, semester_id, "
-                + "lecture_pairs, practice_pairs, lab_pairs) VALUES (?, ?, ?, ?, 3, ?, ?, ?)";
+        // Курс, группу и семестр ищем по коду, а не по id: если под id 1–3 лежат другие записи,
+        // нагрузка не привяжется к чужому курсу. Если демо-курса или группы нет, SELECT ничего не вернёт
+        // и строка просто не вставится. id нагрузки выдаёт база; повтор не даст UNIQUE (курс, группа, семестр).
+        String sql = "INSERT OR IGNORE INTO course_assignments (course_id, group_id, teacher_id, semester_id, "
+                + "lecture_pairs, practice_pairs, lab_pairs) "
+                + "SELECT c.id, g.id, ?, s.id, ?, ?, ? FROM courses c, student_groups g, semesters s "
+                + "WHERE c.code = ? AND g.code = ? AND s.academic_year = '2026-2027' AND s.number = 1";
         try (Connection c = db.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
             for (Object[] r : rows) {
-                Long teacherId = teachers.findByIin((String) r[3]).map(Teacher::getId).orElse(null);
+                Long teacherId = teachers.findByIin((String) r[2]).map(Teacher::getId).orElse(null);
                 if (teacherId == null) {
                     continue;   // преподавателя удалили — эту нагрузку не создаём
                 }
-                ps.setLong(1, (Long) r[0]);
-                ps.setLong(2, (Long) r[1]);
-                ps.setLong(3, (Long) r[2]);
-                ps.setLong(4, teacherId);
-                ps.setInt(5, (Integer) r[4]);
-                ps.setInt(6, (Integer) r[5]);
-                ps.setInt(7, (Integer) r[6]);
+                ps.setLong(1, teacherId);
+                ps.setInt(2, (Integer) r[3]);
+                ps.setInt(3, (Integer) r[4]);
+                ps.setInt(4, (Integer) r[5]);
+                ps.setString(5, (String) r[0]);
+                ps.setString(6, (String) r[1]);
                 ps.executeUpdate();
             }
         } catch (SQLException e) {
