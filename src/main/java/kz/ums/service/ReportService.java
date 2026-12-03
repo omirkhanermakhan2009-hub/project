@@ -172,7 +172,8 @@ public class ReportService {
 
     private static final Collator RU = Collator.getInstance(Locale.forLanguageTag("ru"));
 
-    static int compareCells(String a, String b) {
+    /** Сравнение двух ячеек отчёта: числа как числа, текст по русскому алфавиту (нужно и таблице на экране). */
+    public static int compareCells(String a, String b) {
         BigDecimal x = number(a);
         BigDecimal y = number(b);
         if (x != null && y != null) {
