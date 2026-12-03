@@ -1,0 +1,131 @@
+@startuml schedule
+!pragma layout smetana
+' Модуль второго участника «Расписание»: занятия (полиморфизм), проверка конфликтов, исключения.
+title Расписание — занятия, конфликты, ScheduleService
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+abstract class BaseEntity <<лидер>>
+
+interface Schedulable {
+  + getTimeSlot() : TimeSlot
+  + getRoom() : Room
+  + getTeacherId() : Long
+  + getGroupId() : Long
+  + getWeekParity() : WeekParity
+  + overlaps(other : Schedulable) : boolean
+}
+note right of Schedulable : overlaps — default-метод:\nтот же слот и общая неделя
+
+abstract class Lesson {
+  - course : Course
+  - teacherId : Long
+  - group : StudentGroup
+  - room : Room
+  - timeSlot : TimeSlot
+  - weekParity : WeekParity
+  - semester : Semester
+  + {static} create(type : LessonType, ...) : Lesson
+  + {abstract} getType() : LessonType
+  + {abstract} isRoomSuitable(room : Room, groupSize : int) : boolean
+  + describe() : String
+}
+
+class LectureLesson {
+  + getType() : LessonType
+  + isRoomSuitable(room : Room, groupSize : int) : boolean
+}
+class PracticeLesson {
+  + getType() : LessonType
+  + isRoomSuitable(room : Room, groupSize : int) : boolean
+}
+class LabLesson {
+  + getType() : LessonType
+  + isRoomSuitable(room : Room, groupSize : int) : boolean
+}
+
+enum LessonType {
+  LECTURE
+  PRACTICE
+  LAB
+}
+
+enum WeekParity {
+  ALL
+  ODD
+  EVEN
+  + intersects(other : WeekParity) : boolean
+}
+
+class Conflict {
+  - type : Conflict.Type
+  - message : String
+  - blocking : Lesson
+  + isTimeConflict() : boolean
+}
+
+enum "Conflict.Type" as ConflictType {
+  ROOM_BUSY
+  TEACHER_BUSY
+  GROUP_BUSY
+  ROOM_UNSUITABLE
+  ROOM_CAPACITY
+}
+
+class ConflictChecker {
+  - students : StudentProvider
+  + check(candidate : Lesson, existing : List<Lesson>) : List<Conflict>
+  + groupSize(groupId : Long) : int
+}
+
+class ScheduleService {
+  - lessons : LessonRepository
+  - checker : ConflictChecker
+  + place(lesson : Lesson) : Lesson
+  + move(id : Long, slot : TimeSlot, room : Room) : Lesson
+  + remove(id : Long)
+  + lessonsForGroup(groupId : Long, semesterId : Long) : Map<DayOfWeek, List<Lesson>>
+  + lessonsForTeacher(teacherId : Long, semesterId : Long) : Map<DayOfWeek, List<Lesson>>
+  + lessonsForRoom(roomId : Long, semesterId : Long) : Map<DayOfWeek, List<Lesson>>
+  + mySchedule(semesterId : Long) : Map<DayOfWeek, List<Lesson>>
+}
+
+class LessonRepository
+
+interface StudentProvider <<лидер>>
+
+class UmsException <<лидер>>
+
+class ScheduleConflictException {
+  - conflicts : List<Conflict>
+  + getConflicts() : List<Conflict>
+}
+
+class RoomCapacityException {
+  - groupSize : int
+  - capacity : int
+}
+
+BaseEntity <|-- Lesson
+Schedulable <|.. Lesson
+Lesson <|-- LectureLesson
+Lesson <|-- PracticeLesson
+Lesson <|-- LabLesson
+Lesson --> "1" WeekParity
+Lesson ..> LessonType
+
+Conflict --> "1" ConflictType
+Conflict --> "0..1" Lesson : мешает
+
+ConflictChecker ..> Conflict : создаёт
+ConflictChecker --> StudentProvider : размер группы
+ScheduleService --> ConflictChecker
+ScheduleService --> LessonRepository
+LessonRepository ..> Lesson : Lesson.create
+
+UmsException <|-- ScheduleConflictException
+ScheduleConflictException <|-- RoomCapacityException
+ScheduleConflictException o-- "1..*" Conflict
+ScheduleService ..> ScheduleConflictException : бросает
+@enduml
