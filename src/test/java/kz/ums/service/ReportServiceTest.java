@@ -204,6 +204,13 @@ class ReportServiceTest {
     }
 
     @Test
+    void teacherCannotTakeWholeSemesterPack() {
+        loginAs(Role.TEACHER, TEACHER_A);   // право VIEW_REPORTS у него есть, но пакет — только админу
+        assertThrows(AccessDeniedException.class,
+                () -> reports.semesterPack(g1.getId(), c1.getId(), s1.getId(), TEACHER_A));
+    }
+
+    @Test
     void sortComparesNumbersAsNumbersAndKeepsDashesLast() {
         ReportResult r = new ReportResult("t", LocalDateTime.now(), List.of("Имя", "Балл"),
                 List.of(List.of("Ким", "85.50"), List.of("Алиев", "—"), List.of("Бекова", "9")), List.of());

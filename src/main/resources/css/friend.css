@@ -27,3 +27,6 @@
 
 /* легенда под сеткой — те же цвета, что и у карточек */
 .legend { -fx-background-radius: 6; -fx-padding: 3 10 3 10; -fx-border-width: 0 0 0 4; -fx-font-size: 12px; }
+
+/* переключатель недель: нажатая кнопка синяя, чтобы было видно, какой фильтр включён */
+.secondary-button:selected { -fx-background-color: #2f6fed; -fx-text-fill: white; -fx-border-color: #2f6fed; }
