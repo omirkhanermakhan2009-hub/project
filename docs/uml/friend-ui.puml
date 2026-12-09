@@ -1,0 +1,103 @@
+@startuml friend-ui
+!pragma layout smetana
+' Экраны JavaFX второго участника: контроллеры, общая форма и сервисы, которые они вызывают.
+title Экраны (JavaFX) — курсы, группы, аудитории, расписание, отчёты
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+class AppContext <<singleton, лидер>> {
+  + courses : CourseService
+  + groups : GroupService
+  + rooms : RoomService
+  + semesters : SemesterService
+  + schedule : ScheduleService
+  + reports : ReportService
+  + students : StudentService
+  + {static} get() : AppContext
+}
+
+class ViewManager <<utility, лидер>> {
+  + {static} load(fxml : String) : Parent
+}
+
+class FormDialog {
+  - labels : Map<Control, String>
+  ~ field(labelKey : String, control : T) : T
+  ~ text(labelKey : String, value : String) : TextField
+  ~ combo(labelKey, items, label, selected) : ComboBox<T>
+  ~ check(field : Control, setter : Runnable)
+  ~ number(field : TextField) : Integer
+  ~ required(box : ComboBox<T>) : T
+  ~ mark(field : Control, message : String)
+  ~ show(action : Action) : boolean
+}
+note right of FormDialog : поле с ошибкой краснеет,\nокно не закрывается
+
+class Screens <<utility>> {
+  ~ {static} bindSelection(table, buttons...)
+  ~ {static} show(label : Label, text : String)
+  ~ {static} setShown(node : Node, shown : boolean)
+}
+
+class CoursesController {
+  - table : TableView<Course>
+  - searchField : TextField
+  - onAdd()
+  - onEdit()
+  - onDelete()
+}
+
+class RoomsController {
+  - table : TableView<Room>
+  - typeBox : ComboBox<RoomType>
+  - onAdd()
+  - onDelete()
+}
+
+class GroupsController {
+  - table : TableView<StudentGroup>
+  - studentsTable : TableView<Student>
+  - onAddStudent()
+  - onMoveStudent()
+}
+
+class ScheduleController {
+  - grid : GridPane
+  - cells : Map<Long, VBox>
+  - modeBox : ComboBox<Mode>
+  - buildGrid()
+  - card(lesson : Lesson) : VBox
+  - highlight(slot : TimeSlot)
+  - onAdd()
+  - onMove()
+  - onRemove()
+}
+
+class ReportsController {
+  - table : TableView<List<String>>
+  - chart : BarChart<String, Number>
+  - build(kind : Kind) : Report
+  - show(report : Report)
+  - export(extension : String)
+}
+
+ViewManager ..> CoursesController : courses.fxml
+ViewManager ..> RoomsController : rooms.fxml
+ViewManager ..> GroupsController : groups.fxml
+ViewManager ..> ScheduleController : schedule.fxml
+ViewManager ..> ReportsController : reports.fxml
+
+CoursesController ..> FormDialog
+RoomsController ..> FormDialog
+GroupsController ..> FormDialog
+ScheduleController ..> FormDialog
+CoursesController ..> Screens
+ReportsController ..> Screens
+
+CoursesController --> AppContext : courses
+RoomsController --> AppContext : rooms
+GroupsController --> AppContext : groups, students
+ScheduleController --> AppContext : schedule, rooms, semesters
+ReportsController --> AppContext : reports
+@enduml
