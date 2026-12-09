@@ -253,6 +253,7 @@ public class ScheduleController {
         Label head = new Label(I18n.get("lesson.short." + type) + " · " + lesson.getCourse().getCode());
         head.getStyleClass().add("lesson-head");
         Label where = new Label(lesson.getRoom().toString() + " · " + secondLine(lesson));
+        where.setWrapText(true);   // фамилия преподавателя переносится на новую строку, а не обрезается
         Label parity = new Label(lesson.getWeekParity() == WeekParity.ALL ? ""
                 : I18n.get(lesson.getWeekParity().getLabelKey()));
         parity.getStyleClass().add("lesson-parity");

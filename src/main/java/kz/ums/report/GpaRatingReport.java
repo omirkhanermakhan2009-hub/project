@@ -1,5 +1,6 @@
 package kz.ums.report;
 
+import kz.ums.util.I18n;
 import kz.ums.interfaces.GradeProvider;
 import kz.ums.model.Student;
 
@@ -28,7 +29,7 @@ public class GpaRatingReport extends Report {
 
     /** scope — для заголовка («все группы» или код группы); groupCodes — id группы → код. */
     public GpaRatingReport(String scope, List<Student> students, Map<Long, String> groupCodes, GradeProvider grades) {
-        super("Рейтинг по GPA: " + scope);
+        super(I18n.format("report.rating.title", scope));
         this.students = List.copyOf(students);
         this.groupCodes = Map.copyOf(groupCodes);
         this.grades = grades;
@@ -36,7 +37,7 @@ public class GpaRatingReport extends Report {
 
     @Override
     public List<String> headers() {
-        return List.of("Место", "Студент", "Группа", "GPA");
+        return List.of(I18n.get("report.col.place"), I18n.get("report.col.student"), I18n.get("report.col.group"), "GPA");
     }
 
     @Override

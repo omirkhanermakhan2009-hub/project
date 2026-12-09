@@ -14,15 +14,7 @@ import javafx.scene.transform.Transform;
 import kz.ums.AppContext;
 import kz.ums.database.DatabaseManager;
 import kz.ums.database.DemoDataLoader;
-import kz.ums.model.Course;
-import kz.ums.model.Lesson;
-import kz.ums.model.LessonType;
-import kz.ums.model.Room;
-import kz.ums.model.RoomType;
 import kz.ums.model.Semester;
-import kz.ums.model.StudentGroup;
-import kz.ums.model.Teacher;
-import kz.ums.model.WeekParity;
 import kz.ums.service.SessionContext;
 import kz.ums.util.I18n;
 import kz.ums.view.ViewManager;
@@ -32,8 +24,6 @@ import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
-import java.time.DayOfWeek;
-import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
@@ -63,7 +53,7 @@ class FriendScreenshotsTest {
             new DemoDataLoader(db, ctx.hasher).load();
             I18n.setLanguage("ru");
             ctx.auth.login("admin", "admin12345");
-            seedSchedule(ctx);
+            new DemoDataLoader(db, ctx.hasher).loadTimetable();   // те же аудитории и занятия, что видит Main
 
             Parent admin = shell();
             open(admin, "nav.courses");
@@ -103,6 +93,11 @@ class FriendScreenshotsTest {
             open(student, "nav.schedule");
             save(student, out.resolve("16-student-schedule.png"));
 
+            ctx.auth.login("teacher1", "teacher12345");
+            Parent teacher = shell();
+            open(teacher, "nav.schedule");
+            save(teacher, out.resolve("18-teacher-schedule.png"));
+
             I18n.setLanguage("kk");
             ctx.auth.login("admin", "admin12345");
             Parent kk = shell();
@@ -111,30 +106,6 @@ class FriendScreenshotsTest {
         } finally {
             SessionContext.getInstance().clear();
             I18n.setLanguage("ru");
-        }
-    }
-
-    /** Несколько аудиторий и занятий у группы ИС-24, чтобы сетка не была пустой. */
-    private static void seedSchedule(AppContext ctx) throws Exception {
-        Room hall = ctx.rooms.create(new Room("101", "A", 120, RoomType.LECTURE, "проектор, микрофон"));
-        Room computer = ctx.rooms.create(new Room("204", "B", 25, RoomType.COMPUTER, "25 ПК"));
-        Room lab = ctx.rooms.create(new Room("310", "B", 30, RoomType.LAB, "стенды"));
-        List<Course> courses = ctx.courses.findAll();
-        List<Teacher> teachers = ctx.teachers.findAll();
-        StudentGroup group = ctx.groups.findAll().get(0);
-        Semester current = ctx.semesters.findCurrent().orElseThrow();
-        Object[][] plan = {
-                {LessonType.LECTURE, 0, 0, hall, DayOfWeek.MONDAY, 1, WeekParity.ALL},
-                {LessonType.PRACTICE, 0, 0, computer, DayOfWeek.MONDAY, 2, WeekParity.ALL},
-                {LessonType.LECTURE, 1, 1, hall, DayOfWeek.TUESDAY, 1, WeekParity.ALL},
-                {LessonType.PRACTICE, 1, 1, computer, DayOfWeek.WEDNESDAY, 3, WeekParity.ODD},
-                {LessonType.LAB, 0, 0, lab, DayOfWeek.THURSDAY, 2, WeekParity.EVEN},
-                {LessonType.PRACTICE, 2, 2, computer, DayOfWeek.FRIDAY, 4, WeekParity.ALL}
-        };
-        for (Object[] p : plan) {
-            ctx.schedule.place(Lesson.create((LessonType) p[0], courses.get((Integer) p[1]),
-                    teachers.get((Integer) p[2]).getId(), group, (Room) p[3],
-                    ctx.timeSlots.find((DayOfWeek) p[4], (Integer) p[5]).orElseThrow(), (WeekParity) p[6], current));
         }
     }
 

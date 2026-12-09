@@ -1,5 +1,6 @@
 package kz.ums.report;
 
+import kz.ums.util.I18n;
 import kz.ums.interfaces.GradeProvider;
 import kz.ums.model.Course;
 import kz.ums.model.Grade;
@@ -31,7 +32,7 @@ public class CourseStatsReport extends Report {
 
     public CourseStatsReport(Course course, Semester semester, GradeProvider grades,
                              Function<Grade, GradeResult> evaluator) {
-        super("Статистика курса: " + course.getCode() + " " + course.getNameRu() + ", " + semester);
+        super(I18n.format("report.course.title", course.getCode(), courseName(course), semester.toString()));
         this.course = course;
         this.semester = semester;
         this.grades = grades;
@@ -40,7 +41,7 @@ public class CourseStatsReport extends Report {
 
     @Override
     public List<String> headers() {
-        return List.of("Показатель", "Значение");
+        return List.of(I18n.get("report.col.indicator"), I18n.get("report.col.value"));
     }
 
     @Override
@@ -72,11 +73,11 @@ public class CourseStatsReport extends Report {
                 .divide(BigDecimal.valueOf(done.size()), 1, RoundingMode.HALF_UP);
 
         List<List<String>> rows = new ArrayList<>();
-        rows.add(List.of("Итоговых оценок", String.valueOf(done.size())));
-        rows.add(List.of("Средний балл", format(average)));
-        rows.add(List.of("Успевающих, %", passPercent.toPlainString()));
+        rows.add(List.of(I18n.get("report.course.total"), String.valueOf(done.size())));
+        rows.add(List.of(I18n.get("report.course.average"), format(average)));
+        rows.add(List.of(I18n.get("report.course.pass"), passPercent.toPlainString()));
         for (Map.Entry<String, Integer> e : letters.entrySet()) {
-            rows.add(List.of("Буква " + e.getKey(), e.getValue().toString()));
+            rows.add(List.of(I18n.format("report.course.letter", e.getKey()), e.getValue().toString()));
         }
         return rows;
     }

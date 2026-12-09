@@ -52,7 +52,7 @@ public class RoomService {
         AccessPolicy.require(Permission.MANAGE_REFERENCE);
         int references = repository.countReferences(id);
         if (references > 0) {
-            throw new EntityInUseException("Аудитория", references);
+            throw new EntityInUseException("room", references);
         }
         repository.delete(id);
     }

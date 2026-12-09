@@ -1,5 +1,6 @@
 package kz.ums.report;
 
+import kz.ums.util.I18n;
 import kz.ums.interfaces.GradeProvider;
 import kz.ums.model.Course;
 import kz.ums.model.Grade;
@@ -35,8 +36,8 @@ public class RiskGroupReport extends Report {
     public RiskGroupReport(String scope, List<Student> students, Map<Long, String> groupCodes,
                            Map<Long, Course> courses, GradeProvider grades,
                            Function<Grade, GradeResult> evaluator, BigDecimal threshold) {
-        super("Группа риска: " + scope + ", GPA ниже "
-                + (threshold == null ? DEFAULT_GPA_THRESHOLD : threshold).toPlainString() + " или итог ниже 50");
+        super(I18n.format("report.risk.title", scope,
+                (threshold == null ? DEFAULT_GPA_THRESHOLD : threshold).toPlainString(), PASS_TOTAL.toPlainString()));
         this.students = List.copyOf(students);
         this.groupCodes = Map.copyOf(groupCodes);
         this.courses = Map.copyOf(courses);
@@ -47,7 +48,7 @@ public class RiskGroupReport extends Report {
 
     @Override
     public List<String> headers() {
-        return List.of("Студент", "Группа", "GPA", "Причина");
+        return List.of(I18n.get("report.col.student"), I18n.get("report.col.group"), "GPA", I18n.get("report.col.reason"));
     }
 
     @Override
@@ -63,7 +64,7 @@ public class RiskGroupReport extends Report {
                 GradeResult r = evaluator.apply(g);
                 // незавершённые оценки (экзамена ещё нет) не считаем — итога пока нет
                 if (r.complete() && r.total().compareTo(PASS_TOTAL) < 0) {
-                    reasons.add(courseCode(g.getCourseId()) + ": итог " + format(r.total()));
+                    reasons.add(I18n.format("report.risk.total", courseCode(g.getCourseId()), format(r.total())));
                 }
             }
             if (!reasons.isEmpty()) {
@@ -89,6 +90,6 @@ public class RiskGroupReport extends Report {
 
     private String courseCode(Long courseId) {
         Course c = courses.get(courseId);
-        return c == null ? "курс " + courseId : c.getCode();
+        return c == null ? I18n.format("report.risk.course", String.valueOf(courseId)) : c.getCode();
     }
 }

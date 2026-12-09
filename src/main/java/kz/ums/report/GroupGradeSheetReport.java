@@ -1,5 +1,6 @@
 package kz.ums.report;
 
+import kz.ums.util.I18n;
 import kz.ums.interfaces.GradeProvider;
 import kz.ums.interfaces.StudentProvider;
 import kz.ums.model.Course;
@@ -28,8 +29,8 @@ public class GroupGradeSheetReport extends Report {
     /** evaluator — расчёт итога и буквы из модуля оценок лидера (GradeService::evaluate), сами не считаем. */
     public GroupGradeSheetReport(StudentGroup group, Course course, Semester semester, StudentProvider students,
                                  GradeProvider grades, Function<Grade, GradeResult> evaluator) {
-        super("Ведомость: " + group.getCode() + ", " + course.getCode() + " " + course.getNameRu()
-                + ", " + semester);
+        super(I18n.format("report.sheet.title", group.getCode(), course.getCode(), courseName(course), semester.toString()));
+
         this.group = group;
         this.course = course;
         this.semester = semester;
@@ -40,7 +41,8 @@ public class GroupGradeSheetReport extends Report {
 
     @Override
     public List<String> headers() {
-        return List.of("№", "Студент", "РК1", "РК2", "Экзамен", "Итог", "Буква", "Допуск");
+        return List.of("№", I18n.get("report.col.student"), I18n.get("report.col.rk1"), I18n.get("report.col.rk2"),
+                I18n.get("report.col.exam"), I18n.get("report.col.total"), I18n.get("report.col.letter"), I18n.get("report.col.admitted"));
     }
 
     @Override
@@ -66,7 +68,7 @@ public class GroupGradeSheetReport extends Report {
             rows.add(List.of(String.valueOf(number++), fullName(s),
                     format(g.getRk1()), format(g.getRk2()), format(g.getExam()),
                     format(r.total()), r.letter() == null ? NO_VALUE : r.letter(),
-                    r.admitted() ? "да" : "нет"));
+                    I18n.get(r.admitted() ? "report.yes" : "report.no")));
         }
         return rows;
     }

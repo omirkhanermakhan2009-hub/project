@@ -1,5 +1,6 @@
 package kz.ums.model;
 
+import kz.ums.util.I18n;
 import java.time.LocalDate;
 
 /**
@@ -87,6 +88,6 @@ public final class Semester extends BaseEntity {
 
     @Override
     public String toString() {
-        return academicYear + ", " + number + " семестр";
+        return I18n.format("semester.name", academicYear, String.valueOf(number));
     }
 }

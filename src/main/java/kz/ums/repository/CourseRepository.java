@@ -92,7 +92,7 @@ public class CourseRepository extends AbstractReferenceRepository<Course> {
 
     private DuplicateCodeException translate(SQLException e, Course c) {
         if (isUniqueViolation(e, "courses.code")) {
-            return new DuplicateCodeException("Курс", c.getCode());
+            return new DuplicateCodeException("course", c.getCode());
         }
         throw new DataAccessException("Не удалось сохранить курс", e);
     }

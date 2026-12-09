@@ -265,6 +265,24 @@ class ReportsTest {
     }
 
     @Test
+    void reportsSpeakKazakhWhenInterfaceIsKazakh() {
+        kz.ums.util.I18n.setLanguage("kk");
+        try {
+            Report rating = new GpaRatingReport("барлық топтар", students, groupCodes, grades);
+            assertEquals("GPA бойынша рейтинг: барлық топтар", rating.getResult().title());
+            assertEquals(List.of("Орын", "Студент", "Топ", "GPA"), rating.headers());
+
+            Report stats = new CourseStatsReport(course, semester, grades, EVALUATOR);
+            assertTrue(stats.getResult().title().startsWith("Курс статистикасы: "), stats.getResult().title());
+            assertTrue(stats.getResult().title().contains(course.getNameKk()), "название курса — казахское");
+            assertTrue(Report.toText(new GpaRatingReport("x", List.of(), groupCodes, grades).getResult())
+                    .contains("Деректер жоқ"), "пустой отчёт тоже на казахском");
+        } finally {
+            kz.ums.util.I18n.setLanguage("ru");
+        }
+    }
+
+    @Test
     void exportToMissingFolderGivesReportExportException(@TempDir Path dir) {
         Path file = dir.resolve("нет-такой-папки").resolve("отчёт.csv");
         Report report = new CourseStatsReport(course, semester, grades, EVALUATOR);

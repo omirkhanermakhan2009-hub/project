@@ -1,5 +1,6 @@
 package kz.ums.service;
 
+import kz.ums.util.I18n;
 import kz.ums.exception.AccessDeniedException;
 import kz.ums.exception.RoomCapacityException;
 import kz.ums.exception.ScheduleConflictException;
@@ -64,7 +65,7 @@ public class ScheduleService {
     public Lesson place(Lesson lesson) throws UmsException {
         AccessPolicy.require(Permission.MANAGE_SCHEDULE);
         if (lesson.getId() != null) {
-            throw new IllegalArgumentException("Занятие уже в расписании, используйте move");
+            throw new IllegalArgumentException(I18n.get("err.schedule.alreadyPlaced"));
         }
         requireNoConflicts(lesson);
         return lessons.save(lesson);
@@ -74,7 +75,7 @@ public class ScheduleService {
     public Lesson move(Long lessonId, TimeSlot newSlot, Room newRoom) throws UmsException {
         AccessPolicy.require(Permission.MANAGE_SCHEDULE);
         Lesson lesson = lessons.findById(lessonId)
-                .orElseThrow(() -> new IllegalArgumentException("Занятие с id " + lessonId + " не найдено"));
+                .orElseThrow(() -> new IllegalArgumentException(I18n.format("err.schedule.lessonNotFound", String.valueOf(lessonId))));
         lesson.setTimeSlot(newSlot);
         lesson.setRoom(newRoom);
         requireNoConflicts(lesson);
@@ -107,10 +108,10 @@ public class ScheduleService {
         AccessPolicy.require(Permission.VIEW_SCHEDULE);
         Role role = SessionContext.getInstance().getRole();
         if (role == Role.TEACHER) {
-            throw new AccessDeniedException("Преподаватель видит только своё расписание");
+            throw new AccessDeniedException(I18n.get("err.schedule.ownTeacher"));
         }
         if (role == Role.STUDENT && !groupId.equals(ownGroupId())) {
-            throw new AccessDeniedException("Студент видит только расписание своей группы");
+            throw new AccessDeniedException(I18n.get("err.schedule.ownGroup"));
         }
         return byDay(lessons.findByGroup(groupId, semesterId));
     }
@@ -119,10 +120,10 @@ public class ScheduleService {
         AccessPolicy.require(Permission.VIEW_SCHEDULE);
         Role role = SessionContext.getInstance().getRole();
         if (role == Role.STUDENT) {
-            throw new AccessDeniedException("Студент видит только расписание своей группы");
+            throw new AccessDeniedException(I18n.get("err.schedule.ownGroup"));
         }
         if (role == Role.TEACHER && !teacherId.equals(currentUser().getPersonId())) {
-            throw new AccessDeniedException("Преподаватель видит только своё расписание");
+            throw new AccessDeniedException(I18n.get("err.schedule.ownTeacher"));
         }
         return byDay(lessons.findByTeacher(teacherId, semesterId));
     }
@@ -143,7 +144,7 @@ public class ScheduleService {
         if (role == Role.TEACHER) {
             return byDay(lessons.findByTeacher(currentUser().getPersonId(), semesterId));
         }
-        throw new IllegalStateException("У администратора нет личного расписания — выберите группу");
+        throw new IllegalStateException(I18n.get("err.schedule.adminPersonal"));
     }
 
     // ---------- поиск и сортировка (требование 14) ----------
@@ -195,9 +196,9 @@ public class ScheduleService {
     private Long ownGroupId() {
         Long studentId = currentUser().getPersonId();
         Student me = students.findById(studentId)
-                .orElseThrow(() -> new AccessDeniedException("Студент не найден"));
+                .orElseThrow(() -> new AccessDeniedException(I18n.get("err.student.notFound")));
         if (me.getGroupId() == null) {
-            throw new AccessDeniedException("Студент не прикреплён к группе");
+            throw new AccessDeniedException(I18n.get("err.schedule.noGroup"));
         }
         return me.getGroupId();
     }

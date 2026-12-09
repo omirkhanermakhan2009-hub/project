@@ -214,6 +214,25 @@ class FriendScreensTest {
     }
 
     @Test
+    void failedReportClearsThePreviousOneAndDisablesExport() throws Exception {
+        ctx.auth.login("admin", "admin12345");
+        Parent reports = onFx(() -> {
+            Parent root = ViewManager.load("reports");
+            ((Button) root.lookup("#generateButton")).fire();   // рейтинг по GPA сформирован
+            @SuppressWarnings("unchecked")
+            ComboBox<ReportsController.Kind> kind = (ComboBox<ReportsController.Kind>) root.lookup("#kindBox");
+            kind.setValue(ReportsController.Kind.RISK_GROUP);
+            ((javafx.scene.control.TextField) root.lookup("#thresholdField")).setText("два");
+            ((Button) root.lookup("#generateButton")).fire();   // неверный порог — отчёт не сформирован
+            return inScene(root);
+        });
+        assertEquals(0, rows(reports, "#table"), "старый рейтинг убран с экрана");
+        assertTrue(((Button) reports.lookup("#csvButton")).isDisabled(), "выгружать нечего");
+        assertFalse(reports.lookup("#chart").isVisible());
+        assertTrue(reports.lookup("#messageLabel").isVisible(), "видно, почему отчёт не сформирован");
+    }
+
+    @Test
     void scheduleInKazakh() throws Exception {
         I18n.setLanguage("kk");
         ctx.auth.login("admin", "admin12345");

@@ -177,11 +177,16 @@ final class FormDialog {
     }
 
     static <T> ListCell<T> cell(Function<T, String> label) {
+        return cell(label, I18n.get("common.none"));
+    }
+
+    /** Ячейка списка; noneText — подпись для пустого выбора null, например «Все типы». */
+    static <T> ListCell<T> cell(Function<T, String> label, String noneText) {
         return new ListCell<>() {
             @Override
             protected void updateItem(T item, boolean empty) {
                 super.updateItem(item, empty);
-                setText(empty ? null : item == null ? I18n.get("common.none") : label.apply(item));
+                setText(empty ? null : item == null ? noneText : label.apply(item));
             }
         };
     }

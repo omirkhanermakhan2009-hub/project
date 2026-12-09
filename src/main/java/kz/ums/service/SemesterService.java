@@ -70,7 +70,7 @@ public class SemesterService implements SemesterProvider {
         AccessPolicy.require(Permission.MANAGE_REFERENCE);
         int references = repository.countReferences(id);
         if (references > 0) {
-            throw new EntityInUseException("Семестр", references);
+            throw new EntityInUseException("semester", references);
         }
         repository.delete(id);
     }
