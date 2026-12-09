@@ -1,5 +1,6 @@
 package kz.ums.report;
 
+import kz.ums.util.I18n;
 import kz.ums.model.CourseAssignment;
 import kz.ums.model.Semester;
 import kz.ums.model.Teacher;
@@ -21,14 +22,15 @@ public class TeacherLoadReport extends Report {
     private final List<CourseAssignment> assignments;
 
     public TeacherLoadReport(Teacher teacher, Semester semester, List<CourseAssignment> assignments) {
-        super("Нагрузка: " + fullName(teacher) + ", " + semester);
+        super(I18n.format("report.load.title", fullName(teacher), semester.toString()));
         this.teacher = teacher;
         this.assignments = List.copyOf(assignments);
     }
 
     @Override
     public List<String> headers() {
-        return List.of("Курс", "Группа", "Лекции", "Практики", "Лабораторные", "Часов в неделю");
+        return List.of(I18n.get("report.col.course"), I18n.get("report.col.group"), I18n.get("report.col.lectures"),
+                I18n.get("report.col.practices"), I18n.get("report.col.labs"), I18n.get("report.col.hoursWeek"));
     }
 
     @Override
@@ -46,9 +48,9 @@ public class TeacherLoadReport extends Report {
     @Override
     protected List<String> footer() {
         String rate = teacher.getWeeklyHours() > 0
-                ? teacher.getWeeklyHours() + " ч в неделю, загрузка " + format(getRatePercent()) + "%"
-                : "не указана";
-        return List.of("Всего часов в неделю: " + getTotalHours(), "Ставка: " + rate);
+                ? I18n.format("report.load.rate", String.valueOf(teacher.getWeeklyHours()), format(getRatePercent()))
+                : I18n.get("report.load.rateNone");
+        return List.of(I18n.format("report.load.totalHours", String.valueOf(getTotalHours())), I18n.format("report.load.rateLine", rate));
     }
 
     public int getTotalHours() {

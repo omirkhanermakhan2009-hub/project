@@ -67,7 +67,7 @@ public class GroupService implements GroupProvider {
         AccessPolicy.require(Permission.MANAGE_REFERENCE);
         int references = repository.countReferences(id);
         if (references > 0) {
-            throw new EntityInUseException("Группа", references);
+            throw new EntityInUseException("group", references);
         }
         repository.delete(id);
     }

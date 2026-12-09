@@ -94,7 +94,7 @@ public class SemesterRepository extends AbstractReferenceRepository<Semester> {
 
     private DuplicateCodeException translate(SQLException e, Semester s) {
         if (isUniqueViolation(e, "semesters.academic_year")) {
-            return new DuplicateCodeException("Семестр", s.getAcademicYear() + "/" + s.getNumber());
+            return new DuplicateCodeException("semester", s.getAcademicYear() + "/" + s.getNumber());
         }
         throw new DataAccessException("Не удалось сохранить семестр", e);
     }

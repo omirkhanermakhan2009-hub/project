@@ -100,7 +100,7 @@ class FriendBadDataScenarioTest {
     @Test
     void case2_deleteGroupWithStudents() {
         EntityInUseException e = assertThrows(EntityInUseException.class, () -> ctx.groups.delete(group1.getId()));
-        assertTrue(e.getMessage().startsWith("Группа нельзя удалить: на него ссылаются ещё "), e.getMessage());
+        assertTrue(e.getMessage().startsWith("Группу нельзя удалить: на неё ссылаются ещё "), e.getMessage());
         assertTrue(ctx.groups.findById(group1.getId()).isPresent(), "группа осталась на месте");
     }
 
@@ -148,6 +148,30 @@ class FriendBadDataScenarioTest {
         ctx.schedule.place(lecture(teacher1, group1, other, 2, WeekParity.ODD));
         ctx.schedule.place(lecture(teacher2, group2, other, 2, WeekParity.EVEN));
         assertEquals(3, ctx.schedule.search(current.getId(), null, null, null).size());
+    }
+
+    @Test
+    void sameCasesInKazakh() throws Exception {
+        I18n.setLanguage("kk");
+        try {
+            String code = course.getCode();
+            DuplicateCodeException dup = assertThrows(DuplicateCodeException.class, () ->
+                    ctx.courses.create(new Course(code, "Жаңа", "Новый", 3, 15, 15, 0, "ИТ")));
+            assertEquals(code + " коды бар курс бұрыннан бар", dup.getMessage());
+
+            EntityInUseException inUse = assertThrows(EntityInUseException.class, () -> ctx.groups.delete(group1.getId()));
+            assertTrue(inUse.getMessage().startsWith("Топты жою мүмкін емес: оған тағы "), inUse.getMessage());
+
+            Room room = room("305", 40);
+            ctx.schedule.place(lecture(teacher1, group1, room, 1, WeekParity.ALL));
+            ScheduleConflictException busy = assertThrows(ScheduleConflictException.class, () ->
+                    ctx.schedule.place(lecture(teacher2, group2, room, 1, WeekParity.ODD)));
+            assertTrue(busy.getMessage().startsWith("Сабақ қойылмады, қақтығыстар саны: 1\n— B-305 аудиториясы бос емес (әр апта): ДӘР "),
+                    busy.getMessage());
+            assertTrue(busy.getMessage().contains("Дүйсенбі, 1-жұп"), "день и пара тоже на казахском");
+        } finally {
+            I18n.setLanguage("ru");
+        }
     }
 
     @Test

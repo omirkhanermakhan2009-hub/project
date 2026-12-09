@@ -3,7 +3,9 @@ package kz.ums.report;
 import kz.ums.exception.ReportExportException;
 import kz.ums.interfaces.Exportable;
 import kz.ums.model.Person;
+import kz.ums.model.Course;
 import kz.ums.util.CsvExporter;
+import kz.ums.util.I18n;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -89,7 +91,7 @@ public abstract class Report implements Exportable {
         ReportResult r = getResult();
         List<String[]> lines = new ArrayList<>();
         lines.add(new String[] {r.title()});
-        lines.add(new String[] {"Сформирован", TIME.format(r.generatedAt())});
+        lines.add(new String[] {I18n.get("report.generated"), TIME.format(r.generatedAt())});
         lines.add(r.headers().toArray(new String[0]));
         for (List<String> row : r.rows()) {
             lines.add(row.toArray(new String[0]));
@@ -124,7 +126,7 @@ public abstract class Report implements Exportable {
         }
         StringBuilder sb = new StringBuilder();
         sb.append(r.title()).append(System.lineSeparator());
-        sb.append("Сформирован: ").append(TIME.format(r.generatedAt())).append(System.lineSeparator());
+        sb.append(I18n.get("report.generated")).append(": ").append(TIME.format(r.generatedAt())).append(System.lineSeparator());
         sb.append(System.lineSeparator());
         appendLine(sb, r.headers(), width);
         int total = 0;
@@ -136,7 +138,7 @@ public abstract class Report implements Exportable {
             appendLine(sb, row, width);
         }
         if (r.isEmpty()) {
-            sb.append("Нет данных").append(System.lineSeparator());
+            sb.append(I18n.get("common.empty")).append(System.lineSeparator());
         }
         if (!r.footer().isEmpty()) {
             sb.append(System.lineSeparator());
@@ -170,6 +172,11 @@ public abstract class Report implements Exportable {
     }
 
     /** «Фамилия Имя Отчество». */
+    /** Название курса на языке интерфейса: казахское при ҚАЗ, иначе русское. */
+    protected static String courseName(Course c) {
+        return I18n.isKazakh() ? c.getNameKk() : c.getNameRu();
+    }
+
     protected static String fullName(Person p) {
         String name = p.getLastName() + " " + p.getFirstName();
         return p.getMiddleName() == null ? name : name + " " + p.getMiddleName();

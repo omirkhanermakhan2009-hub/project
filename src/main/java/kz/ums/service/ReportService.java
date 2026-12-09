@@ -1,5 +1,6 @@
 package kz.ums.service;
 
+import kz.ums.util.I18n;
 import kz.ums.exception.AccessDeniedException;
 import kz.ums.interfaces.CourseProvider;
 import kz.ums.interfaces.GradeProvider;
@@ -82,7 +83,7 @@ public class ReportService {
         AccessPolicy.require(Permission.VIEW_REPORTS);
         if (isTeacher() && myAssignments().stream().noneMatch(a -> a.getGroup().getId().equals(groupId)
                 && a.getCourse().getId().equals(courseId) && a.getSemester().getId().equals(semesterId))) {
-            throw new AccessDeniedException("Можно смотреть ведомости только своих курсов и групп");
+            throw new AccessDeniedException(I18n.get("err.report.ownSheets"));
         }
         GroupGradeSheetReport report = new GroupGradeSheetReport(group(groupId), course(courseId),
                 semester(semesterId), students, grades, evaluator);
@@ -95,7 +96,7 @@ public class ReportService {
         AccessPolicy.require(Permission.VIEW_REPORTS);
         if (isTeacher() && myAssignments().stream().noneMatch(a -> a.getCourse().getId().equals(courseId)
                 && a.getSemester().getId().equals(semesterId))) {
-            throw new AccessDeniedException("Можно смотреть статистику только своих курсов");
+            throw new AccessDeniedException(I18n.get("err.report.ownStats"));
         }
         CourseStatsReport report = new CourseStatsReport(course(courseId), semester(semesterId), grades, evaluator);
         report.generate();
@@ -114,7 +115,7 @@ public class ReportService {
     public RiskGroupReport riskGroup(Long groupId, BigDecimal threshold) {
         AccessPolicy.require(Permission.VIEW_REPORTS);
         if (threshold != null && threshold.signum() < 0) {
-            throw new IllegalArgumentException("Порог GPA не может быть отрицательным");
+            throw new IllegalArgumentException(I18n.get("err.report.threshold"));
         }
         Map<Long, Course> courseById = new HashMap<>();
         for (Course c : courses.findAll()) {
@@ -130,10 +131,10 @@ public class ReportService {
     public TeacherLoadReport teacherLoad(Long teacherId, Long semesterId) {
         AccessPolicy.require(Permission.VIEW_REPORTS);
         if (isTeacher() && !teacherId.equals(currentUser().getPersonId())) {
-            throw new AccessDeniedException("Можно смотреть только свою нагрузку");
+            throw new AccessDeniedException(I18n.get("err.report.ownLoad"));
         }
         Teacher teacher = teachers.findById(teacherId)
-                .orElseThrow(() -> new IllegalArgumentException("Преподаватель не найден: " + teacherId));
+                .orElseThrow(() -> new IllegalArgumentException(I18n.format("err.notFound.teacher", String.valueOf(teacherId))));
         TeacherLoadReport report = new TeacherLoadReport(teacher, semester(semesterId),
                 assignments.findByTeacher(teacherId, semesterId));
         report.generate();
@@ -148,7 +149,7 @@ public class ReportService {
         // право «смотреть отчёты» есть и у преподавателя, но весь пакет (все группы и все преподаватели) — только админу
         AccessPolicy.require(Permission.VIEW_REPORTS);
         if (SessionContext.getInstance().getRole() != Role.ADMIN) {
-            throw new AccessDeniedException("Пакет отчётов за семестр доступен только администратору");
+            throw new AccessDeniedException(I18n.get("err.report.pack"));
         }
         return List.of(groupGradeSheet(groupId, courseId, semesterId), courseStats(courseId, semesterId),
                 gpaRating(groupId), riskGroup(groupId, null), teacherLoad(teacherId, semesterId));
@@ -162,7 +163,7 @@ public class ReportService {
      */
     public static ReportResult sort(ReportResult result, int column, boolean ascending) {
         if (column < 0 || column >= result.headers().size()) {
-            throw new IllegalArgumentException("Нет колонки с номером " + column);
+            throw new IllegalArgumentException(I18n.format("err.report.column", String.valueOf(column)));
         }
         Comparator<List<String>> byCell = (a, b) -> compareCells(a.get(column), b.get(column));
         if (!ascending) {
@@ -220,7 +221,7 @@ public class ReportService {
         }
         if (groupId != null) {
             if (!myGroups.contains(groupId)) {
-                throw new AccessDeniedException("Можно смотреть только свои группы");
+                throw new AccessDeniedException(I18n.get("err.report.ownGroups"));
             }
             return students.findByGroup(groupId);
         }
@@ -243,18 +244,18 @@ public class ReportService {
         if (groupId != null) {
             return group(groupId).getCode();
         }
-        return isTeacher() ? "мои группы" : "все группы";
+        return I18n.get(isTeacher() ? "report.scope.mine" : "report.scope.all");
     }
 
     private StudentGroup group(Long id) {
-        return groups.findById(id).orElseThrow(() -> new IllegalArgumentException("Группа не найдена: " + id));
+        return groups.findById(id).orElseThrow(() -> new IllegalArgumentException(I18n.format("err.notFound.group", String.valueOf(id))));
     }
 
     private Course course(Long id) {
-        return courses.findById(id).orElseThrow(() -> new IllegalArgumentException("Курс не найден: " + id));
+        return courses.findById(id).orElseThrow(() -> new IllegalArgumentException(I18n.format("err.notFound.course", String.valueOf(id))));
     }
 
     private Semester semester(Long id) {
-        return semesters.findById(id).orElseThrow(() -> new IllegalArgumentException("Семестр не найден: " + id));
+        return semesters.findById(id).orElseThrow(() -> new IllegalArgumentException(I18n.format("err.notFound.semester", String.valueOf(id))));
     }
 }

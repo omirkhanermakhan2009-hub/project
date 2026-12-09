@@ -16,7 +16,7 @@
 | № | Экран и что сделать | Что появится | Исключение | Бросается | Ловится и показывается |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Курсы → **Добавить**, код `CS101` (уже есть), остальные поля верные → Сохранить | Поле «Код» красное: «Курс с кодом CS101 уже есть». Окно не закрывается | `DuplicateCodeException` (checked) | [CourseRepository.java:95](../../src/main/java/kz/ums/repository/CourseRepository.java#L95) — нарушение UNIQUE в базе превращается в своё исключение | [CoursesController.java:158](../../src/main/java/kz/ums/controller/CoursesController.java#L158) — подсветка поля через `FormDialog.mark` |
-| 2 | Группы → выбрать `ИС-24` (в ней студенты) → **Удалить** → подтвердить | Окно ошибки: «Группа нельзя удалить: на него ссылаются ещё N записей». Группа осталась в таблице | `EntityInUseException` (checked) | [GroupService.java:70](../../src/main/java/kz/ums/service/GroupService.java#L70) — сервис сначала считает ссылки, потом удаляет | [GroupsController.java:127](../../src/main/java/kz/ums/controller/GroupsController.java#L127) |
+| 2 | Группы → выбрать `ИС-24` (в ней студенты) → **Удалить** → подтвердить | Окно ошибки: «Группу нельзя удалить: на неё ссылаются ещё N записей». Группа осталась в таблице | `EntityInUseException` (checked) | [GroupService.java:70](../../src/main/java/kz/ums/service/GroupService.java#L70) — сервис сначала считает ссылки, потом удаляет | [GroupsController.java:127](../../src/main/java/kz/ums/controller/GroupsController.java#L127) |
 | 3 | Расписание → **Добавить занятие**: лекция, `teacher1`, группа `ИС-24`, аудитория `B-305`, понедельник 1 пара, каждую неделю → Сохранить. Ещё раз: другой преподаватель, группа `ВТ-24`, та же `B-305`, то же время | Ячейка понедельник / 1 пара красная, под формой: «Занятие не поставлено, конфликтов: 1 — Аудитория B-305 занята (каждую неделю): Лек …» | `ScheduleConflictException` (checked, внутри список `Conflict`) | [ConflictChecker.java:50](../../src/main/java/kz/ums/service/ConflictChecker.java#L50) собирает список, [ScheduleService.java:100](../../src/main/java/kz/ums/service/ScheduleService.java#L100) бросает | [ScheduleController.java:331](../../src/main/java/kz/ums/controller/ScheduleController.java#L331) подсвечивает ячейку, [FormDialog.java:148](../../src/main/java/kz/ums/controller/FormDialog.java#L148) выводит текст |
 | 4 | Та же форма: `teacher1` (уже ведёт в 1 пару), группа `ВТ-24`, аудитория `B-306`, понедельник 1 пара | «— Преподаватель уже ведёт занятие (каждую неделю): …» | `ScheduleConflictException` | [ConflictChecker.java:54](../../src/main/java/kz/ums/service/ConflictChecker.java#L54) | как в случае 3 |
 | 5 | Та же форма: группа `ИС-24`, аудитория `B-101` (2 места), свободное время | «— В группе ИС-24 5 студентов, а в аудитории B-101 2 мест» | `RoomCapacityException` (наследник `ScheduleConflictException`, хранит размер группы и вместимость) | [ConflictChecker.java:72](../../src/main/java/kz/ums/service/ConflictChecker.java#L72), [ScheduleService.java:97](../../src/main/java/kz/ums/service/ScheduleService.java#L97) | как в случае 3 |
@@ -41,9 +41,13 @@
 > Повтор кода курса видит только база — репозиторий превращает нарушение UNIQUE в наше `DuplicateCodeException`.
 > Удаление проверяет сервис: сначала считает ссылки, и только если их нет — удаляет.»
 
+## То же на казахском
+
+Переключите ҚАЗ — случаи 1–6 дадут казахский текст: конфликты (`conflict.*`), повтор кода (`err.duplicate.*`),
+удаление используемой записи (`err.inUse.*`). Например: «Топты жою мүмкін емес: оған тағы 5 жазба сілтейді»,
+«B-305 аудиториясы бос емес (әр апта): …». Это проверяет `FriendBadDataScenarioTest.sameCasesInKazakh`.
+
 ## Чего здесь нет
 
-- Тексты конфликтов и ошибок справочников пишутся в сервисах по-русски, поэтому на казахском интерфейсе они остаются русскими.
-  Подписи формы (`err.form.*`) и весь интерфейс переведены.
-- В случае 2 текст «Группа нельзя удалить: на него ссылаются…» грамматически кривой (общий шаблон для курса и группы).
-  Исправить можно в `EntityInUseException`, тест тогда нужно обновить.
+- Проверки в сеттерах моделей справочников (`Course`, `Room`, `Semester`, `StudentGroup`, `TimeSlot`) пока пишут текст по-русски —
+  например «Вместимость должна быть больше 0». Перевести их можно так же, ключами `err.course.*`, `err.room.*` и т. д.

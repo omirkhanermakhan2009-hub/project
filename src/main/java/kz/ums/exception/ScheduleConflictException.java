@@ -1,6 +1,7 @@
 package kz.ums.exception;
 
 import kz.ums.model.Conflict;
+import kz.ums.util.I18n;
 
 import java.util.List;
 
@@ -23,7 +24,7 @@ public class ScheduleConflictException extends UmsException {
     }
 
     private static String buildMessage(List<Conflict> conflicts) {
-        StringBuilder sb = new StringBuilder("Занятие не поставлено, конфликтов: " + conflicts.size());
+        StringBuilder sb = new StringBuilder(I18n.format("err.schedule.conflicts", String.valueOf(conflicts.size())));
         for (Conflict c : conflicts) {
             sb.append("\n— ").append(c.getMessage());
         }

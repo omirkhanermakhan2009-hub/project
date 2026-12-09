@@ -89,7 +89,7 @@ public class GroupRepository extends AbstractReferenceRepository<StudentGroup> {
 
     private DuplicateCodeException translate(SQLException e, StudentGroup g) {
         if (isUniqueViolation(e, "student_groups.code")) {
-            return new DuplicateCodeException("Группа", g.getCode());
+            return new DuplicateCodeException("group", g.getCode());
         }
         throw new DataAccessException("Не удалось сохранить группу", e);
     }

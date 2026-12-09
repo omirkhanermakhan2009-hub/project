@@ -1,5 +1,6 @@
 package kz.ums.model;
 
+import kz.ums.util.I18n;
 import kz.ums.interfaces.Schedulable;
 
 /**
@@ -62,8 +63,8 @@ public abstract class Lesson extends BaseEntity implements Schedulable {
 
     /** Короткое описание для списков и журналов: одинаково для всех видов, отличается только подпись вида. */
     public String describe() {
-        return getType().getShortLabel() + " " + course.getCode() + " · " + group.getCode()
-                + " · " + room + " · " + timeSlot.getDayOfWeek() + ", " + timeSlot.getPairNumber() + " пара";
+        return I18n.format("lesson.describe", I18n.get("lesson.short." + getType()), course.getCode(), group.getCode(),
+                room.toString(), I18n.get("day." + timeSlot.getDayOfWeek()), String.valueOf(timeSlot.getPairNumber()));
     }
 
     // ---------- Schedulable ----------

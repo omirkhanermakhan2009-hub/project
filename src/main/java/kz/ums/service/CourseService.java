@@ -93,7 +93,7 @@ public class CourseService implements CourseProvider {
         AccessPolicy.require(Permission.MANAGE_REFERENCE);
         int references = repository.countReferences(id);
         if (references > 0) {
-            throw new EntityInUseException("Курс", references);
+            throw new EntityInUseException("course", references);
         }
         repository.delete(id);
     }

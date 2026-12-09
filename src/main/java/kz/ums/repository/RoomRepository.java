@@ -78,7 +78,7 @@ public class RoomRepository extends AbstractReferenceRepository<Room> {
     private DuplicateCodeException translate(SQLException e, Room r) {
         // ограничение UNIQUE (number, building): SQLite пишет «rooms.number, rooms.building»
         if (isUniqueViolation(e, "rooms.number")) {
-            return new DuplicateCodeException("Аудитория", r.toString());
+            return new DuplicateCodeException("room", r.toString());
         }
         throw new DataAccessException("Не удалось сохранить аудиторию", e);
     }
