@@ -7,6 +7,7 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15   # вместо стандартных 6 часов, если что-то зависнет
     steps:
       - uses: actions/checkout@v5
 
