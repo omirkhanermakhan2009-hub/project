@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="kz.ums.controller.ReportsController" styleClass="page"
+      stylesheets="@../css/friend.css">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="%nav.reports" styleClass="page-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="csvButton" text="%reports.exportCsv" styleClass="secondary-button" onAction="#onExportCsv"/>
+        <Button fx:id="txtButton" text="%reports.exportTxt" styleClass="secondary-button" onAction="#onExportTxt"/>
+    </HBox>
+    <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT">
+        <ComboBox fx:id="kindBox" prefWidth="240"/>
+        <ComboBox fx:id="semesterBox" prefWidth="200"/>
+        <ComboBox fx:id="groupBox" prefWidth="150"/>
+        <ComboBox fx:id="courseBox" prefWidth="230"/>
+        <ComboBox fx:id="teacherBox" prefWidth="190"/>
+        <TextField fx:id="thresholdField" promptText="%reports.threshold" prefWidth="130"/>
+        <Button fx:id="generateButton" text="%reports.generate" styleClass="primary-button" onAction="#onGenerate"/>
+    </FlowPane>
+    <Label fx:id="titleLabel" styleClass="subtitle" wrapText="true"/>
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <TableView fx:id="table" HBox.hgrow="ALWAYS"/>
+        <BarChart fx:id="chart" prefWidth="380" legendVisible="false" animated="false">
+            <xAxis><CategoryAxis/></xAxis>
+            <yAxis><NumberAxis/></yAxis>
+        </BarChart>
+    </HBox>
+    <Label fx:id="footerLabel" styleClass="muted" wrapText="true"/>
+    <Label fx:id="messageLabel" styleClass="error-text" managed="false" visible="false" wrapText="true"/>
+</VBox>
