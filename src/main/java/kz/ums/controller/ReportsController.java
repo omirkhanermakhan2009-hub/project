@@ -96,8 +96,8 @@ public class ReportsController {
             groups.addAll(ctx.groups.findAll());
             groupBox.setItems(FXCollections.observableArrayList(groups));
             groupBox.setConverter(FormDialog.converter(StudentGroup::getCode));
-            groupBox.setButtonCell(FormDialog.cell(StudentGroup::getCode));
-            groupBox.setCellFactory(l -> FormDialog.cell(StudentGroup::getCode));
+            groupBox.setButtonCell(FormDialog.cell(StudentGroup::getCode, I18n.get("reports.allGroups")));
+            groupBox.setCellFactory(l -> FormDialog.cell(StudentGroup::getCode, I18n.get("reports.allGroups")));
             groupBox.setPromptText(I18n.get("reports.allGroups"));
 
             courseBox.setItems(FXCollections.observableArrayList(ctx.courses.findAll()));
@@ -138,6 +138,7 @@ public class ReportsController {
     @FXML
     private void onGenerate() {
         Screens.hide(messageLabel);
+        clearResult();   // старый отчёт не должен остаться на экране и уйти в файл под новым именем
         try {
             report = build(kindBox.getValue());
             if (report != null) {
@@ -256,6 +257,19 @@ public class ReportsController {
         } catch (Exception e) {
             Dialogs.error(Dialogs.messageOf(e));   // ReportExportException: нет папки, нет прав, файл открыт
         }
+    }
+
+    /** Убирает прошлый результат: таблицу, график, подвал и кнопки выгрузки. */
+    private void clearResult() {
+        report = null;
+        titleLabel.setText("");
+        table.getColumns().clear();
+        table.getItems().clear();
+        table.setPlaceholder(new Label(I18n.get("reports.choose")));
+        footerLabel.setText("");
+        chart.getData().clear();
+        Screens.setShown(chart, false);
+        setExportEnabled(false);
     }
 
     private void setExportEnabled(boolean enabled) {

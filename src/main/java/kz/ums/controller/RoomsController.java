@@ -58,8 +58,8 @@ public class RoomsController {
         types.addAll(Arrays.asList(RoomType.values()));
         typeBox.setItems(FXCollections.observableArrayList(types));
         typeBox.setConverter(FormDialog.converter(t -> I18n.get(t.getLabelKey())));
-        typeBox.setButtonCell(FormDialog.cell(t -> I18n.get(t.getLabelKey())));
-        typeBox.setCellFactory(l -> FormDialog.cell(t -> I18n.get(t.getLabelKey())));
+        typeBox.setButtonCell(FormDialog.cell(t -> I18n.get(t.getLabelKey()), I18n.get("rooms.allTypes")));
+        typeBox.setCellFactory(l -> FormDialog.cell(t -> I18n.get(t.getLabelKey()), I18n.get("rooms.allTypes")));
         typeBox.setPromptText(I18n.get("rooms.allTypes"));
         typeBox.setOnAction(e -> reload());
 

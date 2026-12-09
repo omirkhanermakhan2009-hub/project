@@ -145,7 +145,11 @@ public class ReportService {
      * экран или выгрузка обходят его одним циклом, не зная, какой отчёт перед ними.
      */
     public List<Report> semesterPack(Long groupId, Long courseId, Long semesterId, Long teacherId) {
-        AccessPolicy.require(Permission.MANAGE_REFERENCE); // только админ
+        // право «смотреть отчёты» есть и у преподавателя, но весь пакет (все группы и все преподаватели) — только админу
+        AccessPolicy.require(Permission.VIEW_REPORTS);
+        if (SessionContext.getInstance().getRole() != Role.ADMIN) {
+            throw new AccessDeniedException("Пакет отчётов за семестр доступен только администратору");
+        }
         return List.of(groupGradeSheet(groupId, courseId, semesterId), courseStats(courseId, semesterId),
                 gpaRating(groupId), riskGroup(groupId, null), teacherLoad(teacherId, semesterId));
     }
