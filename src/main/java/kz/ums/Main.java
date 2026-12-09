@@ -15,7 +15,9 @@ public class Main extends Application {
         DatabaseManager db = DatabaseManager.fromConfig();
         db.initSchema();
         AppContext.init(db);
-        new DemoDataLoader(db, AppContext.get().hasher).load();
+        DemoDataLoader demo = new DemoDataLoader(db, AppContext.get().hasher);
+        demo.load();
+        demo.loadTimetable();   // демо-аудитории и занятия, чтобы расписание не было пустым
 
         ViewManager.init(stage);
         stage.setTitle("UMS");
