@@ -37,7 +37,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -54,13 +53,7 @@ class FriendScreenshotsTest {
         assumeTrue(dir != null, "скриншоты не запрошены");
         Path out = Path.of(dir);
         Files.createDirectories(out);
-        try {
-            CountDownLatch started = new CountDownLatch(1);
-            Platform.startup(started::countDown);
-            started.await(10, TimeUnit.SECONDS);
-        } catch (IllegalStateException alreadyStarted) {
-            // JavaFX уже запущен другим тестом
-        }
+        assumeTrue(FxSupport.isAvailable(), "JavaFX недоступен (нет экрана)");
 
         DatabaseManager db = DatabaseManager.forUrl("jdbc:sqlite:file:" + UUID.randomUUID() + "?mode=memory&cache=shared");
         try (Connection keeper = db.getConnection()) {

@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
@@ -39,15 +38,7 @@ class UiSmokeTest {
 
     @BeforeAll
     static void startFx() {
-        try {
-            CountDownLatch started = new CountDownLatch(1);
-            Platform.startup(started::countDown);
-            fxAvailable = started.await(10, TimeUnit.SECONDS);
-        } catch (IllegalStateException alreadyStarted) {
-            fxAvailable = true;
-        } catch (Throwable noDisplay) {
-            fxAvailable = false;
-        }
+        fxAvailable = FxSupport.isAvailable();   // общий запуск JavaFX: не зависает на сервере без экрана
     }
 
     @BeforeEach
