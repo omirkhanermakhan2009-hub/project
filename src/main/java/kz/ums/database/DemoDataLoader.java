@@ -162,6 +162,96 @@ public class DemoDataLoader {
         }
     }
 
+    /** Демо-аудитории: {корпус, номер, вместимость, тип, оборудование}. */
+    private static final Object[][] ROOMS = {
+            {"A", "101", 120, "LECTURE", "проектор, микрофон"},
+            {"A", "205", 40, "LECTURE", "проектор"},
+            {"B", "204", 30, "COMPUTER", "30 компьютеров, проектор"},
+            {"B", "310", 24, "LAB", "лабораторные стенды"}
+    };
+
+    /**
+     * Демо-расписание на текущий семестр. Совпадает с демо-нагрузкой (addCourseAssignments) и не даёт
+     * конфликтов: у каждой группы, преподавателя и аудитории в одном слоте не больше одного занятия.
+     * {тип, курс, группа, ИИН преподавателя, корпус, номер аудитории, день 1–5, пара 1–6, чётность}.
+     */
+    private static final Object[][] LESSONS = {
+            {"LECTURE", "CS101", "ИС-24", "780312300021", "A", "101", 1, 1, "ALL"},
+            {"PRACTICE", "CS101", "ИС-24", "780312300021", "B", "204", 1, 2, "ALL"},
+            {"LAB", "CS101", "ИС-24", "780312300021", "B", "310", 4, 2, "EVEN"},
+            {"LECTURE", "MA101", "ИС-24", "820605400022", "A", "101", 2, 1, "ALL"},
+            {"PRACTICE", "MA101", "ИС-24", "820605400022", "A", "205", 3, 3, "ODD"},
+            {"PRACTICE", "EN101", "ВТ-24", "900101000011", "A", "205", 2, 2, "ALL"},
+            {"PRACTICE", "EN101", "ВТ-24", "900101000011", "B", "204", 5, 4, "ALL"}
+    };
+
+    /**
+     * Отдельный шаг после load(): его вызывает только Main при запуске программы. Тесты, которым нужна
+     * база без аудиторий и занятий (они ставят свои), вызывают один load().
+     *
+     * Аудитории и занятия, чтобы экраны «Аудитории» и «Расписание» не были пустыми на показе.
+     * Добавляются только в «пустую» базу: аудитории — если их нет совсем, занятия — если в текущем
+     * семестре нет ни одного. Иначе после переноса или удаления демо-занятия следующий запуск вернул бы его.
+     * Всё ищется по кодам (курс, группа, аудитория, слот, семестр) и ИИН, а не по id.
+     */
+    public void loadTimetable() {
+        addRoomsAndLessons();
+    }
+
+    private void addRoomsAndLessons() {
+        String roomSql = "INSERT OR IGNORE INTO rooms (building, number, capacity, type, equipment) VALUES (?, ?, ?, ?, ?)";
+        String lessonSql = "INSERT OR IGNORE INTO lessons (type, course_id, teacher_id, group_id, room_id, time_slot_id, "
+                + "week_parity, semester_id) "
+                + "SELECT ?, c.id, ?, g.id, r.id, t.id, ?, s.id "
+                + "FROM courses c, student_groups g, rooms r, time_slots t, semesters s "
+                + "WHERE c.code = ? AND g.code = ? AND r.building = ? AND r.number = ? "
+                + "AND t.day_of_week = ? AND t.pair_number = ? AND s.academic_year = '2026-2027' AND s.number = 1";
+        try (Connection c = db.getConnection(); Statement st = c.createStatement()) {
+            if (count(st, "SELECT COUNT(*) FROM rooms") == 0) {
+                try (PreparedStatement ps = c.prepareStatement(roomSql)) {
+                    for (Object[] r : ROOMS) {
+                        ps.setString(1, (String) r[0]);
+                        ps.setString(2, (String) r[1]);
+                        ps.setInt(3, (Integer) r[2]);
+                        ps.setString(4, (String) r[3]);
+                        ps.setString(5, (String) r[4]);
+                        ps.executeUpdate();
+                    }
+                }
+            }
+            if (count(st, "SELECT COUNT(*) FROM lessons l JOIN semesters s ON s.id = l.semester_id "
+                    + "WHERE s.academic_year = '2026-2027' AND s.number = 1") == 0) {
+                try (PreparedStatement ps = c.prepareStatement(lessonSql)) {
+                    for (Object[] l : LESSONS) {
+                        Long teacherId = teachers.findByIin((String) l[3]).map(Teacher::getId).orElse(null);
+                        if (teacherId == null) {
+                            continue;
+                        }
+                        ps.setString(1, (String) l[0]);
+                        ps.setLong(2, teacherId);
+                        ps.setString(3, (String) l[8]);
+                        ps.setString(4, (String) l[1]);
+                        ps.setString(5, (String) l[2]);
+                        ps.setString(6, (String) l[4]);
+                        ps.setString(7, (String) l[5]);
+                        ps.setInt(8, (Integer) l[6]);
+                        ps.setInt(9, (Integer) l[7]);
+                        ps.executeUpdate();
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            // таблиц расписания нет или в базе другие справочники: демо-расписание не создаём
+            System.err.println("Демо-расписание не создано: " + e.getMessage());
+        }
+    }
+
+    private static int count(Statement st, String sql) throws SQLException {
+        try (java.sql.ResultSet rs = st.executeQuery(sql)) {
+            return rs.next() ? rs.getInt(1) : 0;
+        }
+    }
+
     /**
      * Оценки за два прошлых семестра (полные) и за текущий (только РК1 и РК2, экзамена ещё не было).
      * Баллы немного различаются у каждого студента, чтобы рейтинг и сортировка по GPA были видны.

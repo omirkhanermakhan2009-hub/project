@@ -44,6 +44,55 @@ class DemoDataLoaderTest {
     }
 
     @Test
+    void demoTimetableHasNoConflictsSuitableRoomsAndIsNotRecreated() throws Exception {
+        DatabaseManager db = DatabaseManager.forUrl("jdbc:sqlite:file:" + UUID.randomUUID() + "?mode=memory&cache=shared");
+        try (Connection keeper = db.getConnection(); Statement st = keeper.createStatement()) {
+            db.initSchema();
+            DemoDataLoader loader = new DemoDataLoader(db, new Pbkdf2PasswordHasher());
+            loader.load();
+            loader.loadTimetable();
+            loader.load();
+            loader.loadTimetable();   // второй запуск ничего не добавляет
+
+            long semesterId;
+            try (ResultSet rs = st.executeQuery(
+                    "SELECT id FROM semesters WHERE academic_year = '2026-2027' AND number = 1")) {
+                rs.next();
+                semesterId = rs.getLong(1);
+            }
+            kz.ums.repository.LessonRepository lessons = new kz.ums.repository.LessonRepository(db);
+            kz.ums.repository.StudentRepository students = new kz.ums.repository.StudentRepository(db);
+            java.util.List<kz.ums.model.Lesson> all = lessons.findBySemester(semesterId);
+            assertEquals(7, all.size());
+            try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM rooms")) {
+                rs.next();
+                assertEquals(4, rs.getInt(1));
+            }
+
+            for (int i = 0; i < all.size(); i++) {
+                kz.ums.model.Lesson a = all.get(i);
+                int groupSize = students.findByGroup(a.getGroupId()).size();
+                org.junit.jupiter.api.Assertions.assertTrue(a.isRoomSuitable(a.getRoom(), groupSize),
+                        "аудитория не подходит: " + a.getType() + " в " + a.getRoom());
+                for (int j = i + 1; j < all.size(); j++) {
+                    kz.ums.model.Lesson b = all.get(j);
+                    boolean shareSomething = a.getRoom().getId().equals(b.getRoom().getId())
+                            || a.getTeacherId().equals(b.getTeacherId())
+                            || a.getGroupId().equals(b.getGroupId());
+                    org.junit.jupiter.api.Assertions.assertFalse(shareSomething && a.overlaps(b),
+                            "конфликт: " + a.getTimeSlot() + " / " + b.getTimeSlot());
+                }
+            }
+
+            // админ удалил занятие — следующий запуск программы не должен вернуть его обратно
+            lessons.delete(all.get(0).getId());
+            loader.load();
+            loader.loadTimetable();
+            assertEquals(6, lessons.findBySemester(semesterId).size());
+        }
+    }
+
+    @Test
     void demoLoadDoesNotAttachWorkloadToForeignRowsWithTheSameIds() throws Exception {
         DatabaseManager db = DatabaseManager.forUrl("jdbc:sqlite:file:" + UUID.randomUUID() + "?mode=memory&cache=shared");
         try (Connection keeper = db.getConnection(); Statement st = keeper.createStatement()) {
